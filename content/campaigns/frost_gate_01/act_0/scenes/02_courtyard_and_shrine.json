@@ -1,0 +1,661 @@
+{
+  "scenes": [
+    {
+      "id": "shrine_approach_01",
+      "location": "Roadside Shrine",
+      "background": "roadside_shrine",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Stone steps drop beneath the bridge into a windbreak of cedar trees. A roofed shrine squats against the cliff, its single iron brazier burning low beside a damp linen stretcher."
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "An old monk in ash-grey robes kneels by the fire, rinsing stained rags in a shallow brass bowl. Behind the wooden altar, a courier shivers beneath two wool blankets."
+        },
+        {
+          "speaker": "brother_martin",
+          "display_text": "\"Keep your voice down and your hood up. Since Lord Cedric's brother Edmund was killed inside the keep, Captain Rowan treats every monk as a spy and every stranger as steel.\""
+        },
+        {
+          "speaker": "brother_martin",
+          "display_text": "\"I am Brother Martin, chronicler of the Ash Order. That messenger dragged himself from the lower gorge with a quarrel wound in his ribs. He will not last till dawn.\""
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "display_text": "\"The Ash Order weighs the law, not just steel. Speak plainly to Brother Martin.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Notice the drainage cut behind the shrine? Smugglers never kneel where there is no back door.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_hear_martin_out",
+          "label": "Ask Brother Martin what Edmund planned to change at Frost Gate, then examine the courier.",
+          "effects": {
+            "set_flags": {
+              "martin_briefed": true
+            },
+            "rep_delta": {
+              "ash_order": 5
+            },
+            "next": "bleeding_courier_01"
+          }
+        },
+        {
+          "id": "c_hurry_to_courier",
+          "label": "Move straight past the brazier and kneel beside the wounded courier.",
+          "effects": {
+            "honor_delta": 5,
+            "approval_delta": {
+              "elena": 5
+            },
+            "next": "bleeding_courier_01"
+          }
+        },
+        {
+          "id": "c_skirt_to_cisterns",
+          "label": "Leave the shrine untouched and slip along the drainage cut beneath the outer wall.",
+          "effects": {
+            "rep_delta": {
+              "black_lanterns": 5
+            },
+            "next": "postern_alley_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bleeding_courier_01",
+      "location": "Roadside Shrine",
+      "background": "roadside_shrine",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "The courier's coat is black with frozen blood beneath the armpit. His fingers lock around a brass seal pouch hidden inside his shirt, nails blue from the mountain cold."
+        },
+        {
+          "speaker": "bleeding_courier",
+          "display_text": "\"Guild riders... above the gorge. Not Black Lanterns. Tell... tell Lady Beatrice the casks never reached the monks. Tell her the gate keeps its own secrets.\""
+        },
+        {
+          "speaker": "brother_martin",
+          "conditions": {
+            "flags": {
+              "martin_briefed": true
+            }
+          },
+          "display_text": "\"Edmund meant to place the bridge tolls under temple chronicle at the next thaw. Now he is dead, and whoever paid for silence still guards the pass.\""
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "A rattle breaks in his throat as his jaw slackens against the rolled cloak. Without a steady hand or clean moss packing, he will slip away within minutes."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"The bolt grazed high, not deep. Clean moss and tight linen will hold him until morning.\""
+        },
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"He carried words through the storm for his house. Do not leave him to bleed on stone.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_give_poultice",
+          "label": "Pack the wound with your healing poultice and bind his ribs tight.",
+          "cost": {
+            "items": [
+              "healing_poultice"
+            ]
+          },
+          "locked_hint": "Requires a healing poultice.",
+          "effects": {
+            "set_flags": {
+              "courier_saved": true
+            },
+            "honor_delta": 10,
+            "rep_delta": {
+              "ash_order": 10
+            },
+            "approval_delta": {
+              "elena": 5
+            },
+            "xp": 60,
+            "next": "courier_saved_01"
+          }
+        },
+        {
+          "id": "c_treat_medicine",
+          "label": "Cut away the torn coat, clear the shaft wound, and stitch the tear with boiled linen.",
+          "check": {
+            "skill": "lore_medicine",
+            "dc": 13
+          },
+          "on_success": {
+            "set_flags": {
+              "courier_saved": true
+            },
+            "honor_delta": 10,
+            "rep_delta": {
+              "ash_order": 10
+            },
+            "approval_delta": {
+              "tobias": 5
+            },
+            "xp": 60,
+            "next": "courier_saved_01"
+          },
+          "on_fail": {
+            "set_flags": {
+              "courier_faded": true
+            },
+            "rep_delta": {
+              "ash_order": -5
+            },
+            "next": "postern_alley_01"
+          }
+        },
+        {
+          "id": "c_take_seal_coldly",
+          "label": "Take the brass seal pouch from his fingers while Brother Martin fetches fresh water.",
+          "effects": {
+            "set_flags": {
+              "courier_robbed": true
+            },
+            "give_items": [
+              "ash_travel_seal"
+            ],
+            "honor_delta": -15,
+            "rep_delta": {
+              "ash_order": -10,
+              "black_lanterns": 5
+            },
+            "approval_delta": {
+              "elena": -10,
+              "tobias": 5
+            },
+            "xp": 60,
+            "next": "courtyard_arrival_01"
+          }
+        },
+        {
+          "id": "c_leave_to_martin",
+          "label": "Leave the wounded man to Brother Martin's prayers and take the drainage cut below the wall.",
+          "effects": {
+            "set_flags": {
+              "courier_faded": true
+            },
+            "next": "postern_alley_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "courier_saved_01",
+      "location": "Roadside Shrine",
+      "background": "roadside_shrine",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "The bleeding slows to a dark line beneath the fresh linen. Hot pine tea loosens the courier's teeth until his gaze clears enough to focus on the lantern flame."
+        },
+        {
+          "speaker": "bleeding_courier",
+          "display_text": "\"You bought me one more breath. I can give you only one door inside Frost Gate. Take the temple seal for the watch, or take the word for the water gate below.\""
+        },
+        {
+          "speaker": "brother_martin",
+          "display_text": "\"A stamped travel seal compels Captain Rowan to open the side wicket under law. The water gate lies in shadow, past the cistern grates where no chronicle reaches.\""
+        }
+      ],
+      "banter": [
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Seals make guards remember your face. A cold word through a grate leaves no ink behind.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_ask_seal",
+          "label": "Accept the Ash Order travel seal and climb toward the side wicket under temple law.",
+          "effects": {
+            "give_items": [
+              "ash_travel_seal"
+            ],
+            "set_flags": {
+              "courier_gave_seal": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "ash_order": 5
+            },
+            "next": "courtyard_arrival_01"
+          }
+        },
+        {
+          "id": "c_ask_password",
+          "label": "Take the password to the underground postern and descend toward the cistern grates.",
+          "effects": {
+            "set_flags": {
+              "has_postern_password": true
+            },
+            "rep_delta": {
+              "black_lanterns": 5
+            },
+            "approval_delta": {
+              "tobias": 5
+            },
+            "next": "postern_alley_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "postern_alley_01",
+      "location": "Cistern Postern",
+      "background": "cistern_postern",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Below the curtain wall, a stone trough carries grey runoff past an iron postern grate. Warm sulfur fumes rise through the bars, turning drifting snow into thin bitter steam."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "gate_slipped_smoke": true
+            }
+          },
+          "display_text": "Shouts still echo faintly from the bridge above where your smoke bomb blinded the wicket. No torch beam has swept down into the culvert yet."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "courier_faded": true
+            }
+          },
+          "display_text": "Before you left the shrine, Brother Martin pushed a damp scrap of charcoal-marked cloth into your palm. One rusted bar on the left hinge hangs loose from its stone socket."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "has_postern_password": true
+            }
+          },
+          "display_text": "A lantern shutter slides open an inch behind the grate. Two wary eyes wait in the steam, expecting the quiet phrase the wounded courier gave you."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "display_text": "\"This stone smells of salt casks and wet ash. Keep your footsteps off the iron drain.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_use_password",
+          "label": "Give the courier's salt-and-ash password through the grate to cross unchallenged.",
+          "conditions": {
+            "flags": {
+              "has_postern_password": true
+            }
+          },
+          "effects": {
+            "set_flags": {
+              "entered_via_postern": true
+            },
+            "rep_delta": {
+              "black_lanterns": 10
+            },
+            "approval_delta": {
+              "tobias": 5
+            },
+            "xp": 60,
+            "next": "courtyard_arrival_01"
+          }
+        },
+        {
+          "id": "c_slip_grate",
+          "label": "Work the rusted bar free and slip past the cistern patrol before the lamps swing back.",
+          "check": {
+            "skill": "stealth",
+            "dc": 13,
+            "bonus_flag": "bought_watch_tip"
+          },
+          "on_success": {
+            "set_flags": {
+              "entered_via_postern": true
+            },
+            "approval_delta": {
+              "tobias": 5
+            },
+            "xp": 60,
+            "next": "courtyard_arrival_01"
+          },
+          "on_fail": {
+            "set_flags": {
+              "postern_alarm_near": true
+            },
+            "rep_delta": {
+              "house_halden": -5
+            },
+            "next": "capture_cell_01"
+          }
+        },
+        {
+          "id": "c_follow_ash_cart",
+          "label": "Wait shivering behind the sluice until the ash-cart rolls inside and follow its wheels.",
+          "effects": {
+            "set_flags": {
+              "entered_via_postern": true
+            },
+            "next": "courtyard_arrival_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capture_cell_01",
+      "location": "Guardroom Cell",
+      "background": "guardroom_cell",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "The cell smells of wet lime and rusty iron. Snow sifts through a narrow barred slit near the rafters, frosting the edge of a thin straw pallet."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "surrendered_at_gate": true
+            }
+          },
+          "display_text": "Outside the iron door, your confiscated gear lies bundled on a bench. At least Captain Rowan kept his promise not to draw steel while you laid yours down."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "postern_alarm_near": true
+            }
+          },
+          "display_text": "Two spearmen dragged you off the cistern grate before you could clear the drainage stairs. Mud and soot smear your sleeves, and an iron ring clicks shut on the door."
+        },
+        {
+          "speaker": "captain_rowan",
+          "display_text": "\"Stay quiet until Lord Cedric wakes and hears why you came. If the storm breaks your patience first, remember how cold the gorge wind cuts without a cloak.\""
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "display_text": "\"He only bolts a door when he fears what Lord Cedric might hear before morning.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_cell_persuade",
+          "label": "Remind Captain Rowan that Lord Cedric ordered envoys heard, not hidden below the gate.",
+          "check": {
+            "skill": "persuasion",
+            "dc": 13,
+            "bonus_flag": "bg_envoy"
+          },
+          "on_success": {
+            "set_flags": {
+              "rowan_alerted": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "house_halden": 5
+            },
+            "xp": 60,
+            "next": "courtyard_arrival_01"
+          },
+          "on_fail": {
+            "set_flags": {
+              "rowan_alerted": true,
+              "cell_released_by_martin": true
+            },
+            "next": "courtyard_arrival_01"
+          }
+        },
+        {
+          "id": "c_cell_pick_latch",
+          "label": "Wait until the sentry turns away, work the swollen latch free, and slip into the yard.",
+          "check": {
+            "skill": "stealth",
+            "dc": 13,
+            "bonus_flag": "bought_watch_tip"
+          },
+          "on_success": {
+            "set_flags": {
+              "escaped_cell": true
+            },
+            "honor_delta": -5,
+            "approval_delta": {
+              "tobias": 5
+            },
+            "xp": 60,
+            "next": "courtyard_arrival_01"
+          },
+          "on_fail": {
+            "set_flags": {
+              "cell_released_by_martin": true
+            },
+            "rep_delta": {
+              "house_halden": -5
+            },
+            "next": "courtyard_arrival_01"
+          }
+        },
+        {
+          "id": "c_cell_wait_dawn",
+          "label": "Wait calmly on the pallet until Brother Martin invokes temple law to open the cell.",
+          "effects": {
+            "set_flags": {
+              "cell_released_by_martin": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "ash_order": 5
+            },
+            "next": "courtyard_arrival_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "courtyard_arrival_01",
+      "location": "Frost Gate Courtyard",
+      "background": "frost_gate_courtyard",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Frost Gate's inner yard glows orange beneath spitting pitch braziers. Steep stone stairs climb to Lord Cedric's keep hall. Across the slush stands the bolted warehouse of the Salt & Iron Guild."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "any_of": [
+              {
+                "flags": {
+                  "gate_passed_honorable": true
+                }
+              },
+              {
+                "flags": {
+                  "courier_gave_seal": true
+                }
+              }
+            ]
+          },
+          "display_text": "The inner gate guards step clear and lower their spears as you pass beneath the iron crest. Protocol still buys dry stone here, though cold eyes follow every pace."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "any_of": [
+              {
+                "flags": {
+                  "gate_bribed": true
+                }
+              },
+              {
+                "flags": {
+                  "gate_passed_leverage": true
+                }
+              }
+            ]
+          },
+          "display_text": "Captain Rowan gives you a tight nod near the archway, then turns away before the courtyard watch can see him linger beside a stranger."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "courier_robbed": true
+            }
+          },
+          "display_text": "The brass travel seal buys your entry at the side wicket, yet Brother Martin's glance burns through the snow when the monks see who carries it."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "any_of": [
+              {
+                "flags": {
+                  "entered_via_postern": true
+                }
+              },
+              {
+                "flags": {
+                  "escaped_cell": true
+                }
+              }
+            ]
+          },
+          "display_text": "You emerge beside the courtyard well, snow dusting your shoulders as patrols stomp past with lanterns swinging wide. Nobody noticed another shadow crossing the cobbles."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "cell_released_by_martin": true
+            }
+          },
+          "display_text": "A quiet word from Brother Martin unlocks the guardroom door before dawn. Your steel returns to your belt under the watchful gaze of two silent monks."
+        },
+        {
+          "speaker": "guild_factor",
+          "display_text": "\"Mind those wheels, captain. Keep the salt crates bolted down before the monks count the tarps again. No one touches the rear ledger door until Lord Halden clears the road.\""
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "The factor of the Salt & Iron Guild slams an iron bar down on the warehouse shutters, catching Rowan's eye once before disappearing inside."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "display_text": "\"Lord Cedric waits up those stairs. If you speak before him, come with facts rather than wind.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Two men talking over salt crates look nervous only when the crates hold no salt.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_go_to_keep",
+          "label": "Climb the stone stair to seek an audience with Lord Cedric Halden.",
+          "effects": {
+            "next": "keep_hall_01"
+          }
+        },
+        {
+          "id": "c_go_to_warehouse",
+          "label": "Cross the yard to the Salt & Iron Guild warehouse and question the factor.",
+          "effects": {
+            "next": "guild_warehouse_01"
+          }
+        },
+        {
+          "id": "c_seek_cloister",
+          "label": "Walk under the covered cloister where the Ash Order monitors the gate.",
+          "effects": {
+            "next": "ash_cloister_01"
+          }
+        },
+        {
+          "id": "c_watch_warehouse_door",
+          "label": "Linger near the braziers and trace how the guild locks its rear ledger room.",
+          "check": {
+            "skill": "perception",
+            "dc": 10,
+            "bonus_flag": "spotted_shrine_tracks"
+          },
+          "on_success": {
+            "set_flags": {
+              "spotted_guild_lock": true
+            },
+            "xp": 25,
+            "next": "guild_warehouse_01"
+          },
+          "on_fail": {
+            "next": "guild_warehouse_01"
+          }
+        },
+        {
+          "id": "c_descend_drain_vault",
+          "label": "Follow the narrow well stair down to the drainage vaults beneath the courtyard.",
+          "conditions": {
+            "any_of": [
+              {
+                "in_party": "tobias"
+              },
+              {
+                "flags": {
+                  "has_postern_password": true
+                }
+              },
+              {
+                "flags": {
+                  "entered_via_postern": true
+                }
+              }
+            ]
+          },
+          "locked_hint": "Only someone guided by Tobias or familiar with the cisterns knows this stair.",
+          "effects": {
+            "next": "lantern_vault_01"
+          }
+        }
+      ]
+    }
+  ]
+}

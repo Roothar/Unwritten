@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
+from app.api import play
 from app.config import Settings, load_settings
 from app.engine import schemas, state_manager
 
@@ -34,6 +35,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "db_schema": state_manager.schema_version(settings.db_path),
         }
 
+    app.include_router(play.router(settings))
     app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app
 

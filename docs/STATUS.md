@@ -1,15 +1,15 @@
 # STATUS
 
-**Teraz:** szkielet (Etap 0) gotowy w kodzie. Do sprawdzenia przez Łukasza: uruchomienie na Unraidzie ([README](../README.md)).
-**Następne:** Etap 1 (testy, stan, dialogi, walidator grafu, prosty UI, 5 scen testowych).
+**Teraz:** Prolog „The Frost Gate” da się przejść w wersji tekstowej (testy, wybory, zapis, epilog). Walki nie ma: gracz sam wskazuje wynik. Do sprawdzenia przez Łukasza: uruchomienie na Unraidzie ([README](../README.md)).
+**Następne:** wrażenia z gry i poprawki treści, potem Etap 2 (walka i lektor).
 
 | Etap | Stan |
 |---|---|
 | 0. Szkielet, Docker, schematy | gotowy, czeka na uruchomienie na Unraidzie |
-| 1. Rdzeń tekstowy i walidator | następny |
-| 2. Mały grywalny wycinek | czeka |
+| 1. Rdzeń tekstowy i walidator | gotowy (bez W102, W202, W203; punkty z awansu nie są jeszcze rozdawane) |
+| 2. Mały grywalny wycinek | następny |
 | 3. Pełna walka i audio | czeka |
-| 4. Pełny Prolog i ekran importu | czeka |
+| 4. Pełny Prolog i ekran importu | treść Prologu gotowa, import czeka |
 | 5. Campaign Studio | czeka |
 | 6. Zdarzenia w trakcie gry | czeka |
 
@@ -17,9 +17,9 @@
 
 | Element | Stan |
 |---|---|
-| Biblia świata, postacie, obsada głosów | do zrobienia |
-| Graf Prologu (`story.json`) | do zrobienia |
-| Sceny, starcia, epilogi | do zrobienia |
+| Biblia świata, postacie, obsada głosów | jest (0.1.0) |
+| Graf Prologu (`story.json`) | jest |
+| Sceny, starcia, epilogi | jest, 0 błędów walidatora, 16 ostrzeżeń W201 (flagi ustawiane, nigdzie nieczytane) |
 | Wzorzec stylu, portrety, tła | do zrobienia |
 
 ## Otwarte decyzje
@@ -30,3 +30,4 @@
 
 - 2026-12-30: powstały plan, zasady, format paczek i instrukcje dla Gemini.
 - 2026-12-30: Etap 0: FastAPI, SQLite z migracją, `schemas.py`, `rng.py`, walidator struktury, Docker, GitHub Actions.
+- 2026-12-30: paczka `frost_gate_01` od Gemini w repo; walidator grafu; tekstowy silnik i UI; port 8502.

@@ -360,7 +360,7 @@ To samo działa w GitHub Actions po każdym commicie i będzie działać na ekra
 
 W trakcie pisania paczki służy `--partial`: brak pliku jest wtedy ostrzeżeniem W105, a nie błędem. Tak działa GitHub Actions.
 
-**Od Etapu 0 sprawdzana jest tylko struktura** (E1xx: JSON, pola i wartości w obrębie jednego pliku, także rozmiary plansz i układ pojedynku). Odwołania między plikami, graf i pozostałe kody dochodzą w Etapie 1.
+Najpierw sprawdzana jest struktura (E1xx: JSON, pola i wartości w obrębie jednego pliku, także rozmiary plansz i układ pojedynku). Gdy przejdzie i paczka `world` jest kompletna, sprawdzane są odwołania między plikami, graf i plansze (E2xx i dalej). Ostrzeżenia W102, W202 i W203 oraz odwołania w paczkach `storyline` nie są jeszcze sprawdzane.
 
 | Kod | Błąd |
 |---|---|

@@ -1,7 +1,4 @@
-"""Pack validation. Stage 0 covers file layout and JSON structure (E1xx).
-
-Cross-file references and the story graph (E2xx and up) come in Stage 1.
-"""
+"""Pack validation: file layout and JSON structure (E1xx), then links.py (E2xx and up)."""
 import json
 import re
 from dataclasses import dataclass, field
@@ -10,7 +7,7 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
-from app.engine import schemas
+from app.engine import links, schemas
 
 E_JSON = "E101"
 E_MISSING_FIELD = "E102"
@@ -182,6 +179,7 @@ def validate_pack(root: Path, partial: bool = False) -> Report:
         if isinstance(manifest, schemas.Manifest):
             report.pack_id, report.version, kind = manifest.id, manifest.version, manifest.kind
 
+    docs: dict[str, object] = {}
     for name, path in files.items():
         if path.is_symlink():
             report.issues.append(Issue(E_UNEXPECTED_FILE, name, "Links are not allowed in a pack."))
@@ -190,7 +188,8 @@ def validate_pack(root: Path, partial: bool = False) -> Report:
         elif (model := _model_for(name, kind)) is None:
             report.issues.append(Issue(E_UNEXPECTED_FILE, name, "Unexpected file for a pack. Check its name and folder."))
         else:
-            report.issues += validate_file(path, name, model)[1]
+            docs[name], issues = validate_file(path, name, model)
+            report.issues += issues
 
     missing = [name for name in (WORLD_FILES if kind == "world" else STORYLINE_FILES) if name not in files]
     if not any(SCENE_PATH.match(name) for name in files):
@@ -200,4 +199,7 @@ def validate_pack(root: Path, partial: bool = False) -> Report:
             report.issues.append(Issue("W105", name, "Not written yet. The pack cannot be played without it."))
         else:
             report.issues.append(Issue(E_MISSING_FILE, name, "Required file is missing."))
+    # Storylines borrow their world's ids, so they are linked once import supports them.
+    if kind == "world" and not missing and not report.errors:
+        report.issues += [Issue(*found) for found in links.check_links(docs)]
     return report

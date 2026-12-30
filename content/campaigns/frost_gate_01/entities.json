@@ -1,0 +1,260 @@
+{
+  "npcs": [
+    {
+      "id": "captain_rowan",
+      "name": "Captain Rowan",
+      "description": "Commander of the bridge watch at Frost Gate.",
+      "voice_role": "narrator_alt",
+      "voice_speed": 0.96,
+      "faction": "house_halden",
+      "key": true
+    },
+    {
+      "id": "sergeant_marek",
+      "name": "Sergeant Marek",
+      "description": "Veteran spearman loyal to Captain Rowan and hardened by years on the pass.",
+      "voice_role": "narrator_alt",
+      "voice_speed": 0.9,
+      "faction": "house_halden"
+    },
+    {
+      "id": "lord_cedric",
+      "name": "Lord Cedric Halden",
+      "description": "Warden of Frost Gate, hardened by his brother's murder.",
+      "voice_role": "lord_cedric",
+      "faction": "house_halden",
+      "key": true
+    },
+    {
+      "id": "lady_beatrice",
+      "name": "Lady Beatrice Vance",
+      "description": "Envoy of House Ashford, negotiating under Ash Order law.",
+      "voice_role": "lady_beatrice",
+      "faction": "ash_order",
+      "key": true
+    },
+    {
+      "id": "brother_martin",
+      "name": "Brother Martin",
+      "description": "Senior chronicler of the Ash Order trapped by the snow.",
+      "voice_role": "narrator_alt",
+      "voice_speed": 0.91,
+      "faction": "ash_order",
+      "key": true
+    },
+    {
+      "id": "guild_factor",
+      "name": "Thomas Bale",
+      "description": "Factor of the Salt & Iron Guild warehouse at Frost Gate.",
+      "voice_role": "narrator_alt",
+      "voice_speed": 1.04,
+      "faction": "salt_iron_guild"
+    },
+    {
+      "id": "lantern_broker",
+      "name": "Corvin",
+      "description": "Black Lanterns contact working the drainage vaults beneath the gate.",
+      "voice_role": "narrator_alt",
+      "voice_speed": 1.06,
+      "faction": "black_lanterns"
+    },
+    {
+      "id": "bleeding_courier",
+      "name": "Wounded Courier",
+      "description": "A shivering messenger sheltering behind the roadside shrine.",
+      "voice_role": "narrator_alt",
+      "voice_speed": 0.92,
+      "faction": "ash_order"
+    }
+  ],
+  "companions": [
+    {
+      "id": "elena",
+      "name": "Elena",
+      "description": "A sword-sister who left her clan but kept its code.",
+      "voice_role": "companion_elena",
+      "traits": [
+        "honorable",
+        "blunt"
+      ],
+      "attributes": {
+        "MGT": 6,
+        "AGI": 6,
+        "FOC": 7,
+        "CUN": 4,
+        "PRE": 6,
+        "RES": 7
+      },
+      "skills": {
+        "bladework": 3,
+        "etiquette": 2,
+        "perception": 1
+      },
+      "trusted_bonus": "etiquette",
+      "equipment": {
+        "main_weapon": "elena_blade",
+        "armor": "worn_lamellar"
+      }
+    },
+    {
+      "id": "tobias",
+      "name": "Tobias",
+      "description": "A pragmatic scout and alchemist who trusts smoke over steel.",
+      "voice_role": "companion_tobias",
+      "traits": [
+        "pragmatic",
+        "evasive"
+      ],
+      "attributes": {
+        "MGT": 4,
+        "AGI": 8,
+        "FOC": 6,
+        "CUN": 8,
+        "PRE": 5,
+        "RES": 5
+      },
+      "skills": {
+        "stealth": 2,
+        "lore_medicine": 2,
+        "deception": 1,
+        "ranged": 1
+      },
+      "trusted_bonus": "stealth",
+      "equipment": {
+        "main_weapon": "tobias_dagger",
+        "armor": "scout_leather"
+      }
+    }
+  ],
+  "enemies": [
+    {
+      "id": "rowan_duelist",
+      "name": "Captain Rowan",
+      "archetype": "swordsman",
+      "rank": "elite",
+      "weapon": "katana",
+      "npc": "captain_rowan"
+    },
+    {
+      "id": "rowan_champion",
+      "name": "Sergeant Marek",
+      "archetype": "spearman",
+      "rank": "elite",
+      "weapon": "spear",
+      "npc": "sergeant_marek"
+    },
+    {
+      "id": "bridge_guard",
+      "name": "Bridge Guard",
+      "archetype": "spearman",
+      "rank": "soldier",
+      "weapon": "spear"
+    },
+    {
+      "id": "gate_marksman",
+      "name": "Wall Archer",
+      "archetype": "marksman",
+      "rank": "soldier",
+      "weapon": "longbow"
+    },
+    {
+      "id": "lantern_blade",
+      "name": "Oathless Blade",
+      "archetype": "shinobi",
+      "rank": "soldier",
+      "weapon": "dagger"
+    },
+    {
+      "id": "guild_enforcer",
+      "name": "Guild Musketeer",
+      "archetype": "marksman",
+      "rank": "elite",
+      "weapon": "musket"
+    },
+    {
+      "id": "guild_watchman",
+      "name": "Warehouse Watchman",
+      "archetype": "spearman",
+      "rank": "soldier",
+      "weapon": "spear"
+    }
+  ],
+  "items": [
+    {
+      "id": "elena_blade",
+      "name": "Oathkeeper",
+      "description": "Plain, straight and sharp.",
+      "type": "weapon",
+      "base": "katana",
+      "tier": 0,
+      "value": 40
+    },
+    {
+      "id": "worn_lamellar",
+      "name": "Worn Lamellar",
+      "description": "Patched more than once.",
+      "type": "armor",
+      "base": "lamellar",
+      "value": 30
+    },
+    {
+      "id": "tobias_dagger",
+      "name": "Night Knife",
+      "description": "Darkened iron meant to catch no lantern light.",
+      "type": "weapon",
+      "base": "dagger",
+      "tier": 0,
+      "value": 30
+    },
+    {
+      "id": "scout_leather",
+      "name": "Waxed Scout Coat",
+      "description": "Treated leather that shrugs off sleet and smoke.",
+      "type": "armor",
+      "base": "leather",
+      "value": 25
+    },
+    {
+      "id": "healing_poultice",
+      "name": "Healing Poultice",
+      "description": "Clean linen packed with bitter mountain moss.",
+      "type": "consumable",
+      "base": "healing_poultice",
+      "value": 15
+    },
+    {
+      "id": "smoke_bomb",
+      "name": "Smoke Bomb",
+      "description": "Clay sphere filled with damp pitch and saltpeter.",
+      "type": "consumable",
+      "base": "smoke_bomb",
+      "value": 20
+    },
+    {
+      "id": "council_letter",
+      "name": "Council Writ",
+      "description": "A wax-sealed letter granting leave to carry messages across the pass.",
+      "type": "document"
+    },
+    {
+      "id": "ash_travel_seal",
+      "name": "Ash Order Travel Seal",
+      "description": "Grants passage under temple law.",
+      "type": "key"
+    },
+    {
+      "id": "powder_ledger",
+      "name": "Missing Powder Ledger",
+      "description": "Ties off-book guild powder shipments directly to silver paid to Captain Rowan.",
+      "type": "document"
+    },
+    {
+      "id": "rowan_signet",
+      "name": "Rowan's Signet",
+      "description": "Given, not taken.",
+      "type": "talisman",
+      "bonus_skill": "etiquette",
+      "value": 60
+    }
+  ]
+}

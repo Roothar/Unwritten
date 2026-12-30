@@ -4,9 +4,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+BUNDLED_PACKS = Path(__file__).resolve().parent.parent / "content" / "campaigns"
+
+
 @dataclass(frozen=True)
 class Settings:
     data_dir: Path
+    bundled_packs: Path = BUNDLED_PACKS
 
     @property
     def db_path(self) -> Path:

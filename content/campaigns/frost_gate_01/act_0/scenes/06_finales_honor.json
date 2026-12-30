@@ -1,0 +1,498 @@
+{
+  "scenes": [
+    {
+      "id": "finale_honor_victory_01",
+      "location": "Frost Gate Bridgehead",
+      "background": "frost_gate_bridge",
+      "on_enter": {
+        "set_flags": {
+          "honor_won_duel": true,
+          "main_frost_gate_holder": "cedric"
+        }
+      },
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Steel drops silent against snow-packed stone. Around the hollow ring, Halden spearmen lower their iron points and step half a pace back from the flickering braziers."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "dueled_champion": true
+            }
+          },
+          "display_text": "Sergeant Marek kneels beside his cracked spear shaft, dark stains blooming across the trampled ice. Behind him, Captain Rowan stands unshielded beneath the iron gate arch, out of excuses."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "dueled_rowan": true
+            }
+          },
+          "display_text": "Captain Rowan sinks onto one knee in the ash-strewn snow, laying his curved katana flat across the flagstones. Not a single footman moves to lift him."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "elena_spoke_publicly": true
+            }
+          },
+          "display_text": "Elena keeps her shoulders straight and her eyes fixed past her former captain's bowed head. Her voice did what steel alone could not finish."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "elena_secret_kept": true
+            }
+          },
+          "display_text": "Across the lantern circle, Elena watches in rigid silence. Her earlier sight on the tower stair remains between the two of you, untouched by garrison tongues."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "has_item": "powder_ledger"
+          },
+          "display_text": "Lord Cedric tilts the brass-clasped powder ledger toward the spitting brazier. His jaw hardens as each missing cask matches Captain Rowan's own watch mark."
+        },
+        {
+          "speaker": "captain_rowan",
+          "display_text": "\"Do what the banner demands, Lord Cedric. The pass stays yours tonight, though winter never forgives a lord who rules through hollow gates.\""
+        },
+        {
+          "speaker": "lord_cedric",
+          "display_text": "\"My brother Edmund bled on cold stone for merchant silver. You held to honor when my own watch bent. Say how his irons close.\""
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"You broke him cleanly without cruelty. Remember what this cost the keep.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Crowd loves a duel right up until the ash settles. Take your credit while it lasts.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_honor_vic_imprison",
+          "label": "Leave Captain Rowan in irons to answer before Lord Cedric and the monks at thaw.",
+          "effects": {
+            "set_flags": {
+              "rowan_arrested": true
+            },
+            "honor_delta": 10,
+            "rep_delta": {
+              "house_halden": 10,
+              "ash_order": 10
+            },
+            "approval_delta": {
+              "elena": 10
+            },
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_honor_vic_execute",
+          "label": "Urge Lord Cedric to pass iron justice on the bridge tonight for Edmund's blood.",
+          "effects": {
+            "set_flags": {
+              "rowan_executed": true
+            },
+            "honor_delta": -5,
+            "rep_delta": {
+              "house_halden": 10,
+              "ash_order": -10
+            },
+            "approval_delta": {
+              "elena": -5
+            },
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_honor_vic_credit_ash",
+          "label": "Entrust the formal record of Rowan's guilt to Brother Martin while Cedric holds the gate.",
+          "conditions": {
+            "flags": {
+              "met_beatrice": true
+            }
+          },
+          "locked_hint": "Requires having met Lady Beatrice and Brother Martin in the cloister.",
+          "effects": {
+            "set_flags": {
+              "rowan_arrested": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "house_halden": 5,
+              "ash_order": 15
+            },
+            "approval_delta": {
+              "elena": 5
+            },
+            "next": "@epilogue"
+          }
+        }
+      ]
+    },
+    {
+      "id": "finale_honor_arrest_01",
+      "location": "Frost Gate Bridgehead",
+      "background": "frost_gate_bridge",
+      "on_enter": {
+        "set_flags": {
+          "rowan_arrested": true,
+          "main_frost_gate_holder": "cedric"
+        }
+      },
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "No blade clears leather. At Lord Cedric's flat nod, two spearmen close around the brazier circle and lift Captain Rowan's katana cleanly from his gloved hands."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "elena_spoke_publicly": true
+            }
+          },
+          "display_text": "Elena stares ahead as another sergeant unbuckles Rowan's iron watch crest. Neither of them trades a single word when the buckle clinks against the flagstones."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "elena_secret_kept": true
+            }
+          },
+          "display_text": "Beside the parapet rail, Elena breathes out long into the drifting sleet. Her name stays out of the chronicle while Captain Rowan walks to the irons alone."
+        },
+        {
+          "speaker": "lord_cedric",
+          "display_text": "\"Lock him in the dry cell beneath the hall. At thaw, the Ash Order weighs his silver and his steel before both clans. Frost Gate remains Halden ground.\""
+        },
+        {
+          "speaker": "captain_rowan",
+          "display_text": "\"Edmund thought ink could hold a mountain pass together. Look at what you bought tonight—a cold bridge and a quiet ledger.\""
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "Lord Cedric lifts one arm toward the gatehouse winch. Iron chains groan through frost as the heavy oak crossbar rises, opening the stone road south into thinner snow."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Justice without needless blood weighs heaviest. You kept the garrison unbroken.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Chain clicks, crossbar lifts, nobody bleeds. Almost makes me respect old lords.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_arrest_take_road",
+          "label": "Bow once to Lord Cedric and take the open bridge road south beneath the clearing wind.",
+          "effects": {
+            "honor_delta": 5,
+            "rep_delta": {
+              "house_halden": 5
+            },
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_arrest_word_with_elena",
+          "label": "Wait a quiet moment with Elena so she can close her service with the bridge watch.",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "locked_hint": "Requires Elena at your side.",
+          "effects": {
+            "honor_delta": 5,
+            "approval_delta": {
+              "elena": 10
+            },
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_arrest_honor_bale_bargain",
+          "label": "Keep Thomas Bale's name off Lord Cedric's parchment as you quietly take your leave.",
+          "conditions": {
+            "flags": {
+              "promised_bale_silence": true
+            }
+          },
+          "locked_hint": "Requires having promised Thomas Bale silence.",
+          "effects": {
+            "honor_delta": -5,
+            "rep_delta": {
+              "salt_iron_guild": 10
+            },
+            "next": "@epilogue"
+          }
+        }
+      ]
+    },
+    {
+      "id": "finale_honor_defeat_01",
+      "location": "Frost Gate Bridgehead",
+      "background": "frost_gate_bridge",
+      "on_enter": {
+        "set_flags": {
+          "honor_lost_duel": true
+        }
+      },
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Cold grit bites your cheek as the strike drops you hard against the stone. Halden spears lock across the lantern ring before either side can push the fight further."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "dueled_champion": true
+            }
+          },
+          "display_text": "Sergeant Marek leans hard on his ash shaft, breath spilling white into the storm. Beyond his broad shoulder, Captain Rowan folds his arms behind the gate arch."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "dueled_rowan": true
+            }
+          },
+          "display_text": "Captain Rowan wipes sleet down the flat of his katana and lowers the point inches from your collar, chest heaving fast in the freezing wind."
+        },
+        {
+          "speaker": "lord_cedric",
+          "display_text": "\"Enough. No envoy dies inside my bridge circle tonight. Lower the spears and let the monks clear the stone.\""
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "Brother Martin hurries between the watchmen carrying folded linen and bitter moss. He kneels beside your shoulder, keeping a steady warning gaze fixed on Lord Cedric's face."
+        },
+        {
+          "speaker": "lord_cedric",
+          "display_text": "\"Your steel failed to hold the accusation. Still, dawn breaks soon, and I will not keep my gate shut over one fallen traveler. Speak before you cross.\""
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Bruised ribs knit before spring. Walking clear of that circle matters more.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Next time bring smoke instead of ceremony. Ice hurts less when nobody watches.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_defeat_accept_exile",
+          "label": "Accept Lord Cedric's mercy and cross south while he keeps the gate on his own terms.",
+          "effects": {
+            "set_flags": {
+              "main_frost_gate_holder": "cedric"
+            },
+            "honor_delta": 5,
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_defeat_hand_ledger",
+          "label": "Press the missing powder ledger into Lord Cedric's hands before his guards drag you upright.",
+          "conditions": {
+            "has_item": "powder_ledger"
+          },
+          "locked_hint": "Requires carrying the missing powder ledger.",
+          "effects": {
+            "set_flags": {
+              "main_frost_gate_holder": "cedric",
+              "rowan_arrested": true
+            },
+            "honor_delta": 10,
+            "rep_delta": {
+              "house_halden": 10,
+              "ash_order": 5
+            },
+            "xp": 60,
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_defeat_invoke_beatrice",
+          "label": "Call on Brother Martin to invoke Lady Beatrice's charter before Captain Rowan walks free.",
+          "conditions": {
+            "flags": {
+              "met_beatrice": true
+            }
+          },
+          "locked_hint": "Requires having met Lady Beatrice in the cloister.",
+          "effects": {
+            "set_flags": {
+              "main_frost_gate_holder": "beatrice",
+              "rowan_arrested": true
+            },
+            "rep_delta": {
+              "ash_order": 10,
+              "house_halden": -10
+            },
+            "xp": 60,
+            "next": "@epilogue"
+          }
+        }
+      ]
+    },
+    {
+      "id": "finale_honor_flee_01",
+      "location": "Bridge Approach",
+      "background": "mountain_pass_blizzard",
+      "on_enter": {
+        "set_flags": {
+          "honor_fled_duel": true
+        }
+      },
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "You wrench free of the lantern circle and shoulder past two startled footmen before their spears cross. Shouts and clattering iron chase you down the wind-scoured steps."
+        },
+        {
+          "speaker": "lord_cedric",
+          "display_text": "\"Let them run. A blade that breaks its word inside the ring carries no truth worth hunting through the drifts.\""
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "From the bridge arch, Captain Rowan slides his katana cleanly home and watches your outline fade into swirling frost. His secret buys another night behind the iron bar."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "Elena overtakes you past the cedar shrine in brittle silence. She keeps a full stride behind your shoulder and stares straight down the snowy gorge."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "Tobias slips out beside the drainage steps, brushing wet sleet from his hood with a dry crooked grin before pulling his scarf higher over his nose."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Running from the ring strips more than iron. Remember who still holds that bridge.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Cold pride dies fastest. Live tonight, settle debts when the pass thaws.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_flee_into_storm",
+          "label": "Disappear south into the blizzard while Lord Cedric seals Frost Gate behind your back.",
+          "effects": {
+            "set_flags": {
+              "main_frost_gate_holder": "cedric"
+            },
+            "honor_delta": -15,
+            "rep_delta": {
+              "house_halden": -10
+            },
+            "approval_delta": {
+              "elena": -10
+            },
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_flee_with_lanterns",
+          "label": "Drop down into the culvert and signal Corvin's oathless blades to take the bridge.",
+          "conditions": {
+            "flags": {
+              "corvin_deal_offered": true
+            }
+          },
+          "locked_hint": "Requires having spoken with Corvin beneath the well.",
+          "effects": {
+            "set_flags": {
+              "main_frost_gate_holder": "lanterns"
+            },
+            "honor_delta": -20,
+            "rep_delta": {
+              "black_lanterns": 10,
+              "house_halden": -15
+            },
+            "approval_delta": {
+              "elena": -15,
+              "tobias": 5
+            },
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_flee_to_martin",
+          "label": "Stop briefly at the shrine to leave your account with Brother Martin before descending.",
+          "conditions": {
+            "flags": {
+              "met_beatrice": true
+            }
+          },
+          "locked_hint": "Requires having met Lady Beatrice and Brother Martin.",
+          "effects": {
+            "set_flags": {
+              "main_frost_gate_holder": "cedric"
+            },
+            "honor_delta": -10,
+            "rep_delta": {
+              "ash_order": 5,
+              "house_halden": -5
+            },
+            "approval_delta": {
+              "elena": -5
+            },
+            "next": "@epilogue"
+          }
+        }
+      ]
+    }
+  ]
+}

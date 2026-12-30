@@ -1,9 +1,21 @@
-:root { --ink: #17151a; --parchment: #e8dfca; --steel: #8b919a; }
+:root { --ink: #17151a; --parchment: #e8dfca; --steel: #8b919a; --blood: #c4675a; --moss: #8fae7a; }
 body {
-  margin: 0; min-height: 100vh; display: grid; place-items: center;
-  background: var(--ink); color: var(--parchment);
-  font-family: Georgia, "Times New Roman", serif; text-align: center;
+  margin: 0; min-height: 100vh; background: var(--ink); color: var(--parchment);
+  font-family: Georgia, "Times New Roman", serif; line-height: 1.55; font-size: 1.1rem;
 }
-main { padding: 2rem; }
-h1 { font-weight: normal; letter-spacing: 0.2em; text-transform: uppercase; }
-#status { color: var(--steel); font-size: 0.9rem; }
+main { max-width: 42rem; margin: 0 auto; padding: 1rem; }
+header { display: flex; justify-content: space-between; align-items: center; }
+h1 { font-weight: normal; letter-spacing: 0.2em; text-transform: uppercase; font-size: 1.3rem; }
+h2, h3 { font-weight: normal; }
+button, input, select { font: inherit; color: inherit; background: #24212a; border: 1px solid var(--steel); border-radius: 4px; padding: 0.4rem 0.7rem; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: default; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0.4rem 1rem; }
+.grid label { display: flex; justify-content: space-between; align-items: center; text-transform: capitalize; }
+.grid input { width: 4rem; }
+#begin { margin: 1rem 0; }
+#choices button { display: block; width: 100%; text-align: left; margin: 0.5rem 0; padding: 0.7rem 0.9rem; }
+.speaker { display: block; color: var(--steel); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.muted, summary { color: var(--steel); }
+.success { color: var(--moss); }
+.failure, #error { color: var(--blood); }

@@ -1,0 +1,735 @@
+{
+  "scenes": [
+    {
+      "id": "keep_hall_01",
+      "location": "Keep Great Hall",
+      "background": "frost_gate_hall",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Smoke clings to the cedar rafters of the great hall. Beneath a tattered banner, Lord Cedric Halden sits beside an iron brazier, his brother's iron signet turning slowly between his thumbs. Captain Rowan stands a pace behind his shoulder."
+        },
+        {
+          "speaker": "lord_cedric",
+          "display_text": "\"Three nights ago someone cut down my brother Edmund inside my own keep. The monks talk of law. Rowan talks of Black Lantern blades. Tell me plain what brought you through this storm.\""
+        },
+        {
+          "speaker": "captain_rowan",
+          "conditions": {
+            "flags": {
+              "rowan_alerted": true
+            }
+          },
+          "display_text": "\"Watch your words before the lord, stranger. You already pressed too hard at the crossbar tonight.\""
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "surrendered_at_gate": true
+            }
+          },
+          "display_text": "Cedric glances once at the empty frog of your belt, then lifts a quiet finger toward the iron hearth as his steward lays your sheathed steel on a bench."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Lord Cedric grieves, but grief does not keep a bridge steady. Speak straight and waste none of his breath.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Watch the captain's boots whenever Edmund's name drops. A guilty man measures the floor to the door.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_cedric_oath",
+          "label": "Swear plainly to look only at proven facts before naming Edmund's killer.",
+          "effects": {
+            "set_flags": {
+              "cedric_audience_done": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "house_halden": 5
+            },
+            "approval_delta": {
+              "elena": 5
+            },
+            "next": "keep_corridor_01"
+          }
+        },
+        {
+          "id": "c_cedric_question_stairs",
+          "label": "Ask politely who held the watch keys to the tower stair on the night Edmund died.",
+          "check": {
+            "skill": "etiquette",
+            "dc": 13,
+            "bonus_flag": "bg_envoy"
+          },
+          "on_success": {
+            "set_flags": {
+              "cedric_audience_done": true,
+              "cedric_doubts_watch": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "house_halden": 10
+            },
+            "xp": 60,
+            "next": "keep_corridor_01"
+          },
+          "on_fail": {
+            "set_flags": {
+              "cedric_audience_done": true,
+              "rowan_alerted": true
+            },
+            "rep_delta": {
+              "house_halden": -5
+            },
+            "next": "keep_corridor_01"
+          }
+        },
+        {
+          "id": "c_cedric_name_guild",
+          "label": "Mention the unrecorded powder wagons and ask leave to inspect the guild warehouse.",
+          "conditions": {
+            "any_of": [
+              {
+                "flags": {
+                  "noticed_rowan_lie": true
+                }
+              },
+              {
+                "flags": {
+                  "spotted_guild_lock": true
+                }
+              },
+              {
+                "in_party": "tobias"
+              }
+            ]
+          },
+          "locked_hint": "Requires notice of the watch's lie, the guild lock, or Tobias's eye.",
+          "check": {
+            "skill": "persuasion",
+            "dc": 13
+          },
+          "on_success": {
+            "set_flags": {
+              "cedric_audience_done": true,
+              "cedric_writ_warehouse": true
+            },
+            "rep_delta": {
+              "house_halden": 10,
+              "salt_iron_guild": -5
+            },
+            "xp": 60,
+            "next": "keep_corridor_01"
+          },
+          "on_fail": {
+            "set_flags": {
+              "cedric_audience_done": true,
+              "rowan_alerted": true
+            },
+            "rep_delta": {
+              "salt_iron_guild": -5
+            },
+            "next": "keep_corridor_01"
+          }
+        },
+        {
+          "id": "c_cedric_play_along",
+          "label": "Agree that Black Lantern smugglers are the likeliest killers and ask leave to question the yard.",
+          "effects": {
+            "set_flags": {
+              "cedric_audience_done": true,
+              "played_along_lanterns": true
+            },
+            "honor_delta": -5,
+            "rep_delta": {
+              "house_halden": 5,
+              "black_lanterns": -5
+            },
+            "approval_delta": {
+              "elena": -5,
+              "tobias": -5
+            },
+            "next": "keep_corridor_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keep_corridor_01",
+      "location": "Tower Stair Landing",
+      "background": "frost_gate_hall",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Stone steps descend past the dark gallery where Edmund fell. Fresh lye has scrubbed the worst of the stains away, yet grey water still pools inside the chipped mortar joints beside the iron rail."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "cedric_doubts_watch": true
+            }
+          },
+          "display_text": "Up on the landing, Captain Rowan pauses longer than needed to trim a sputtering wick. His gaze never leaves your back until the oak door clicks shut behind Lord Cedric."
+        },
+        {
+          "speaker": "elena",
+          "display_text": "\"They barred the tower stair the morning after. Look quickly if you mean to look, then clear this corridor before the spears turn around.\""
+        }
+      ],
+      "banter": [
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Lye hides blood well enough. It does not hide the scent of lamp oil spilled from a guard lantern.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_corridor_inspect_stair",
+          "label": "Kneel along the scrubbed steps and read the blade marks chipped into the stone rail.",
+          "check": {
+            "skill": "perception",
+            "dc": 13,
+            "bonus_flag": "elena_uneasy"
+          },
+          "on_success": {
+            "set_flags": {
+              "found_stair_evidence": true
+            },
+            "xp": 60,
+            "next": "guild_warehouse_01"
+          },
+          "on_fail": {
+            "next": "guild_warehouse_01"
+          }
+        },
+        {
+          "id": "c_corridor_to_warehouse",
+          "label": "Walk straight across the snowy yard to check the Salt & Iron Guild warehouse.",
+          "effects": {
+            "next": "guild_warehouse_01"
+          }
+        },
+        {
+          "id": "c_corridor_to_cloister",
+          "label": "Leave the warehouse for now and climb toward the Ash Order cloister.",
+          "effects": {
+            "next": "ash_cloister_01"
+          }
+        },
+        {
+          "id": "c_corridor_to_vault",
+          "label": "Slip down the drainage stair toward the cistern vaults where Black Lanterns trade.",
+          "conditions": {
+            "any_of": [
+              {
+                "in_party": "tobias"
+              },
+              {
+                "flags": {
+                  "has_postern_password": true
+                }
+              },
+              {
+                "flags": {
+                  "entered_via_postern": true
+                }
+              }
+            ]
+          },
+          "locked_hint": "Requires Tobias or knowledge of the cistern ways.",
+          "effects": {
+            "next": "lantern_vault_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "guild_warehouse_01",
+      "location": "Salt & Iron Warehouse",
+      "background": "guild_warehouse",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Inside the Salt & Iron Guild warehouse, air bites with salt brine and raw sulfur. Canvas tarps cover rows of banded casks. At the far wall sits a narrow counting-house behind an iron-barred door."
+        },
+        {
+          "speaker": "guild_factor",
+          "display_text": "\"Storehouse is closed until the pass opens. Keep your hands off the salt crates and state whatever nonsense Lord Halden sent you to ask.\""
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "Beside the counting-house rail, a guild marksman leans over a wooden rest with a heavy matchlock musket across his lap. Two watchmen grip ash spears near the main barrel row."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "spotted_guild_lock": true
+            }
+          },
+          "display_text": "From your earlier watch across the yard, you already spotted the loose hinge bolt behind the corner salt stacks. One quiet tug opens the rear partition."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "rowan_alerted": true
+            }
+          },
+          "display_text": "Bale's knuckles whiten around his brass key ring. Someone sent a fast boy across the yard ahead of you, and the musketeer keeps his slow-match glowing red."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Powder casks smell dry under those tarps, not brine-wet. Bale lied to the monks about his cargo.\""
+        },
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"A musket holds one shot in the damp, then a slow reload. If blades come out, close the gap fast.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_guild_show_writ",
+          "label": "Lay down Lord Cedric's order and demand the unlocked powder manifests immediately.",
+          "conditions": {
+            "flags": {
+              "cedric_writ_warehouse": true
+            }
+          },
+          "locked_hint": "Requires Lord Cedric's leave to audit the warehouse.",
+          "effects": {
+            "set_flags": {
+              "guild_cooperative": true
+            },
+            "rep_delta": {
+              "salt_iron_guild": -5
+            },
+            "xp": 60,
+            "next": "warehouse_ledger_01"
+          }
+        },
+        {
+          "id": "c_guild_press_bale",
+          "label": "Question Bale openly about the missing powder ledger and the night watches.",
+          "effects": {
+            "next": "warehouse_confrontation_01"
+          }
+        },
+        {
+          "id": "c_guild_slip_back",
+          "label": "Circle behind the salt barrels and work the rear hinge bolt off the counting-house door.",
+          "check": {
+            "skill": "stealth",
+            "dc": 13,
+            "bonus_flag": "spotted_guild_lock"
+          },
+          "on_success": {
+            "set_flags": {
+              "guild_stealthed": true
+            },
+            "xp": 60,
+            "next": "warehouse_ledger_01"
+          },
+          "on_fail": {
+            "set_flags": {
+              "bale_suspicious": true
+            },
+            "next": "warehouse_confrontation_01"
+          }
+        },
+        {
+          "id": "c_guild_buy_ledger_access",
+          "label": "Slide twenty-five silver onto the counter and ask to read the private ledger before dawn.",
+          "cost": {
+            "silver": 25
+          },
+          "check": {
+            "skill": "deception",
+            "dc": 13,
+            "bonus_flag": "bg_ronin"
+          },
+          "on_success": {
+            "set_flags": {
+              "guild_bribed": true
+            },
+            "honor_delta": -5,
+            "rep_delta": {
+              "salt_iron_guild": 5
+            },
+            "xp": 60,
+            "next": "warehouse_ledger_01"
+          },
+          "on_fail": {
+            "set_flags": {
+              "bale_suspicious": true
+            },
+            "honor_delta": -5,
+            "next": "warehouse_confrontation_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "warehouse_confrontation_01",
+      "location": "Salt & Iron Warehouse",
+      "background": "guild_warehouse",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Bale drops the oak bar across the outer shutters and steps behind his two spearmen. The musketeer raises his glowing match cord an inch closer to the priming pan."
+        },
+        {
+          "speaker": "guild_factor",
+          "display_text": "\"Three days of monks sniffing around my salt, and now a sword-bearer asking for private tallies. Name your price or clear my warehouse before my men clear it for you.\""
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "bale_suspicious": true
+            }
+          },
+          "display_text": "He saw the scrapes beside the rear partition and shifts closer to the key hook, signaling the two watchmen to fan out along the barrel aisle."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "found_stair_evidence": true
+            }
+          },
+          "display_text": "A dry crease folds between Bale's brows when your gaze settles on his sleeve cuffs—dusted with the same coarse floor lime from Edmund's scrubbed stairwell."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"He sweats like a man hiding silver, not salt. Press him cleanly, or watch the spear points.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"One spark near open black powder ruins everybody's evening. Remind him before his gunner breathes too hard.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_bale_persuade",
+          "label": "Warn Bale that Captain Rowan will bury the guild to clear his own name before morning.",
+          "check": {
+            "skill": "persuasion",
+            "dc": 13,
+            "bonus_flag": "noticed_rowan_lie"
+          },
+          "on_success": {
+            "set_flags": {
+              "guild_cooperative": true
+            },
+            "rep_delta": {
+              "ash_order": 5
+            },
+            "xp": 60,
+            "next": "warehouse_ledger_01"
+          },
+          "on_fail": {
+            "rep_delta": {
+              "salt_iron_guild": -5
+            },
+            "start_combat": "enc_warehouse_skirmish",
+            "on_combat_win": "warehouse_aftermath_01",
+            "on_combat_lose": "warehouse_defeat_01"
+          }
+        },
+        {
+          "id": "c_bale_intimidate",
+          "label": "Promise Ash Order fire and a locked bridge unless he unlocks the counting-house door right now.",
+          "check": {
+            "skill": "intimidation",
+            "dc": 16,
+            "bonus_flag": "found_stair_evidence"
+          },
+          "on_success": {
+            "set_flags": {
+              "guild_intimidated": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "salt_iron_guild": -10
+            },
+            "approval_delta": {
+              "elena": 5
+            },
+            "xp": 60,
+            "next": "warehouse_ledger_01"
+          },
+          "on_fail": {
+            "rep_delta": {
+              "salt_iron_guild": -10
+            },
+            "start_combat": "enc_warehouse_skirmish",
+            "on_combat_win": "warehouse_aftermath_01",
+            "on_combat_lose": "warehouse_defeat_01"
+          }
+        },
+        {
+          "id": "c_bale_blackmail_offer",
+          "label": "Swear to leave the guild's name out of your report if Bale opens the private ledger now.",
+          "effects": {
+            "set_flags": {
+              "promised_bale_silence": true
+            },
+            "honor_delta": -10,
+            "rep_delta": {
+              "salt_iron_guild": 10
+            },
+            "approval_delta": {
+              "elena": -10,
+              "tobias": 5
+            },
+            "xp": 60,
+            "next": "warehouse_ledger_01"
+          }
+        },
+        {
+          "id": "c_bale_fight",
+          "label": "Draw steel first and rush the barrel aisle before the musketeer can settle his shot.",
+          "effects": {
+            "honor_delta": -5,
+            "rep_delta": {
+              "salt_iron_guild": -15
+            },
+            "start_combat": "enc_warehouse_skirmish",
+            "on_combat_win": "warehouse_aftermath_01",
+            "on_combat_lose": "warehouse_defeat_01"
+          }
+        },
+        {
+          "id": "c_bale_retreat",
+          "label": "Step back calmly without the ledger and take your search to the Ash Order cloister.",
+          "effects": {
+            "set_flags": {
+              "left_warehouse_empty": true
+            },
+            "rep_delta": {
+              "salt_iron_guild": 5
+            },
+            "next": "ash_cloister_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "warehouse_aftermath_01",
+      "location": "Salt & Iron Warehouse",
+      "background": "guild_warehouse",
+      "on_enter": {
+        "set_flags": {
+          "guild_fought": true
+        }
+      },
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Bitter powder smoke hangs low beneath the rafters. The musketeer's weapon lies snapped beside an overturned salt barrel, and both watchmen kneel groaning against the timber shelving."
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "Thomas Bale sinks backward against the iron counting-house door, bleeding from a grazed cheek. With shaking fingers he unhooks the brass key ring and drops it across the slushy floorboards."
+        },
+        {
+          "speaker": "guild_factor",
+          "display_text": "\"Take the ledger and leave my roof standing. Captain Rowan paid good silver to keep those shipments silent, and I am not bleeding to death over his throat.\""
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Clean work, though the noise may draw eyes from the walls. Take the book and move fast.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Nothing loosens a merchant's tongue faster than ringing steel and wet salt in his eyes.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_take_key_fast",
+          "label": "Pick up Bale's key ring, warn him to hold his tongue, and open the counting-house.",
+          "effects": {
+            "next": "warehouse_ledger_01"
+          }
+        },
+        {
+          "id": "c_bind_bale_cut",
+          "label": "Toss a clean strip of linen toward Bale's cheek before stepping inside to examine the ledger.",
+          "effects": {
+            "honor_delta": 5,
+            "rep_delta": {
+              "ash_order": 5
+            },
+            "next": "warehouse_ledger_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "warehouse_ledger_01",
+      "location": "Guild Counting-House",
+      "background": "guild_warehouse",
+      "on_enter": {
+        "give_items": [
+          "powder_ledger"
+        ],
+        "set_flags": {
+          "found_powder_ledger": true
+        }
+      },
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Inside the narrow counting-house sits a leather-bound book locked under brass clasps. Beside the neat columns of salt casks runs a second hand-inked tally marked only with a broken tower stamp."
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "Six casks of dry powder left the storehouse off-book over the last moon. Opposite every missing shipment stands a silver payout signed with Captain Rowan's watch mark—and a final note reading: drain vault beneath well."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "guild_stealthed": true
+            }
+          },
+          "display_text": "Voices drift faintly from the front room where Bale checks his outer shutters. The counting-house hinge holds quiet behind you, leaving the whole ledger untouched on the desk."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "promised_bale_silence": true
+            }
+          },
+          "display_text": "Bale stands stiffly inside the doorway, waiting to see whether you will honor your quiet bargain or turn his private ink into a noose."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "guild_fought": true
+            }
+          },
+          "display_text": "Through the half-open door, Bale watches from the floor with a cloth pressed against his jaw, past caring what names you carry back out into the snow."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Rowan sold the pass for guild silver. I... I knew something broke in him, though I wished it were a lie.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Look at that margin note: drain vault beneath well. The smugglers paid nobody—they were the guild's mask all along.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_ledger_keep_for_law",
+          "label": "Keep the ledger sealed inside your coat and carry it straight to the Ash Order cloister.",
+          "effects": {
+            "set_flags": {
+              "ledger_for_law": true
+            },
+            "honor_delta": 10,
+            "rep_delta": {
+              "ash_order": 5
+            },
+            "approval_delta": {
+              "elena": 5
+            },
+            "next": "ash_cloister_01"
+          }
+        },
+        {
+          "id": "c_ledger_keep_for_lanterns",
+          "label": "Pocket the ledger and follow the margin note down to Corvin's drainage vault.",
+          "effects": {
+            "set_flags": {
+              "ledger_for_lanterns": true
+            },
+            "rep_delta": {
+              "black_lanterns": 10
+            },
+            "approval_delta": {
+              "tobias": 5
+            },
+            "next": "lantern_vault_01"
+          }
+        },
+        {
+          "id": "c_ledger_blackmail",
+          "label": "Trade the original pages back to Bale for forty silver and the guild's forced silence.",
+          "effects": {
+            "set_flags": {
+              "guild_blackmailed": true
+            },
+            "take_items": [
+              "powder_ledger"
+            ],
+            "silver_delta": 40,
+            "honor_delta": -15,
+            "rep_delta": {
+              "salt_iron_guild": 10
+            },
+            "approval_delta": {
+              "elena": -10,
+              "tobias": 5
+            },
+            "next": "ash_cloister_01"
+          }
+        }
+      ]
+    }
+  ]
+}

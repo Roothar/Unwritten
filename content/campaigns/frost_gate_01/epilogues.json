@@ -1,0 +1,192 @@
+{
+  "slides": [
+    {
+      "id": "slide_gate",
+      "background": "frost_gate_bridge",
+      "variants": [
+        {
+          "conditions": {
+            "flags": {
+              "main_frost_gate_holder": "beatrice",
+              "charter_airtight": true
+            }
+          },
+          "display_text": "Lady Beatrice Vance raised Ash Order banners over Frost Gate at dawn. With Captain Rowan bound beneath the sealed ledger, House Ashford turned its spears back from the pass."
+        },
+        {
+          "conditions": {
+            "flags": {
+              "main_frost_gate_holder": "beatrice"
+            }
+          },
+          "display_text": "Lady Beatrice Vance opened the bridge at dawn under temple charter. Lord Cedric yielded the keys in bitter silence, and no blood stained the mountain road."
+        },
+        {
+          "conditions": {
+            "flags": {
+              "main_frost_gate_holder": "lanterns",
+              "bridge_sabotaged_quiet": true
+            }
+          },
+          "display_text": "Before sunrise, Black Lanterns held the quiet crossing with scarcely a drop of blood. Lord Cedric woke to tied watchmen, cold braziers, and an open southern road."
+        },
+        {
+          "conditions": {
+            "flags": {
+              "main_frost_gate_holder": "lanterns"
+            }
+          },
+          "display_text": "Smoke and broken iron greeted dawn along the gorge. Black Lanterns kept the stolen bridge while House Halden retreated behind bolted keep doors."
+        },
+        {
+          "conditions": {
+            "flags": {
+              "main_frost_gate_holder": "cedric",
+              "rowan_executed": true
+            }
+          },
+          "display_text": "Lord Cedric kept Frost Gate after Captain Rowan died beneath the watch braziers. Edmund's blood was answered in iron, though grim silence settled over the garrison."
+        },
+        {
+          "conditions": {
+            "flags": {
+              "main_frost_gate_holder": "cedric",
+              "rowan_arrested": true
+            }
+          },
+          "display_text": "Lord Cedric held Frost Gate and locked Captain Rowan beneath the great hall. At thaw, the monks would weigh both merchant silver and broken oaths."
+        },
+        {
+          "display_text": "Lord Cedric kept his gate barred against the rising drifts. Edmund's killer stayed hidden inside the snowbound keep, waiting out winter behind Halden spears."
+        }
+      ]
+    },
+    {
+      "id": "slide_elena",
+      "background": "frost_gate_courtyard",
+      "variants": [
+        {
+          "conditions": {
+            "flags": {
+              "elena_spoke_publicly": true
+            },
+            "min_approval": {
+              "elena": 15
+            }
+          },
+          "display_text": "Elena laid her old watch crest at the roadside shrine and walked south beside you, quiet and steady after naming her former captain."
+        },
+        {
+          "conditions": {
+            "flags": {
+              "elena_secret_kept": true
+            },
+            "min_approval": {
+              "elena": 10
+            }
+          },
+          "display_text": "Elena carried her silent debt down the clearing ridge. What she saw on the tower stair remained buried between the two of you beneath winter snow."
+        },
+        {
+          "conditions": {
+            "flags": {
+              "elena_forced_testimony": true
+            }
+          },
+          "display_text": "Elena left her formal bow stiff and cold beyond the gate. She honored the truth you forced from her, yet walked no closer beside your blade."
+        },
+        {
+          "conditions": {
+            "max_approval": {
+              "elena": -10
+            }
+          },
+          "display_text": "At the first fork below the gorge, Elena turned east without looking back. Duty held her steel intact, yet she left your shadow behind."
+        },
+        {
+          "conditions": {
+            "min_approval": {
+              "elena": 15
+            }
+          },
+          "display_text": "Elena buckled her katana tight and matched your stride past the cedar windbreak, quiet trust forged across cold stone and hard choices."
+        },
+        {
+          "display_text": "Elena lingered by the shrine until the storm eased, weighing the watch she once served against the road stretching south."
+        }
+      ]
+    },
+    {
+      "id": "slide_tobias",
+      "background": "cistern_postern",
+      "variants": [
+        {
+          "conditions": {
+            "in_party": "tobias",
+            "min_approval": {
+              "tobias": 15
+            },
+            "flags": {
+              "main_frost_gate_holder": "lanterns"
+            }
+          },
+          "display_text": "Tobias weighed fresh silver in his gloved palm and walked beside you south, pleased that smoke and timing outlasted every spear on the arch."
+        },
+        {
+          "conditions": {
+            "in_party": "tobias",
+            "min_approval": {
+              "tobias": 10
+            }
+          },
+          "display_text": "Tobias shook cold ash from his waxed coat and kept two paces behind your shoulder, dryly tallying the favors Frost Gate still owed him."
+        },
+        {
+          "conditions": {
+            "in_party": "tobias",
+            "max_approval": {
+              "tobias": 5
+            }
+          },
+          "display_text": "Before the southern ridge cleared, Tobias slipped away into the pines without farewell, leaving only two spent glass vials pressed into the drift."
+        },
+        {
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "Tobias followed you beyond the gorge with one eye on the distant watchtower, offering neither oath nor promise before the next closed road."
+        },
+        {
+          "display_text": "No alchemist walked beside your boots down the pass. Somewhere beneath the cistern stone, Tobias waited out the storm for a quieter coin."
+        }
+      ]
+    },
+    {
+      "id": "slide_honor",
+      "background": "mountain_pass_blizzard",
+      "variants": [
+        {
+          "conditions": {
+            "min_honor": 30
+          },
+          "display_text": "Riders carried plain word ahead down the valley: a traveler crossed Frost Gate by oath and proof, keeping steel answerable to border law."
+        },
+        {
+          "conditions": {
+            "min_honor": 10
+          },
+          "display_text": "Both clans remembered you as a plain speaker who held a steady edge in the blizzard, earning quiet respect from keep and cloister alike."
+        },
+        {
+          "conditions": {
+            "max_honor": -15
+          },
+          "display_text": "Warnings moved south faster than the storm: trust no stranger who breaks a ring, deals beneath the wells, or trades silence for merchant silver."
+        },
+        {
+          "display_text": "You stepped down from Frost Gate carrying cold wool, tired steel, and whatever quiet name the mountain wind left behind your tracks."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,394 @@
+{
+  "scenes": [
+    {
+      "id": "finale_diplomacy_01",
+      "location": "Keep Great Hall",
+      "background": "frost_gate_hall",
+      "on_enter": {
+        "set_flags": {
+          "main_frost_gate_holder": "beatrice",
+          "rowan_arrested": true
+        }
+      },
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Grey morning light filters across the great hall. Lady Beatrice Vance stands beside Brother Martin with the crimson-ribboned charter opened between them. Ash Order monks line the timber pillars while Lord Cedric sits motionless beside the cold brazier."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "charter_airtight": true
+            }
+          },
+          "display_text": "The missing powder ledger and stamped wax seal leave no room for denial. Captain Rowan waits disarmed between two temple brothers, stripped of his iron watch crest."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "cedric_steps_gracefully": true
+            }
+          },
+          "display_text": "No spear lifts against Lord Cedric. Under the charter terms, he sets the iron gate keys down cleanly rather than endure shame before his garrison."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "beatrice_backs_trial": true
+            }
+          },
+          "display_text": "Brother Martin scribes the open trial decree beside his stamp. Once the mountain snows thaw, Captain Rowan must answer publicly for Edmund's death."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "elena_secret_kept": true
+            }
+          },
+          "display_text": "Elena lingers quietly near the cedar doorway, her fingers clear of her hilt. Her name never touches the temple chronicle, leaving her past unspoken."
+        },
+        {
+          "speaker": "lord_cedric",
+          "display_text": "\"Keep the bridge unbroken, Lady Beatrice. I yield this pass so no more Halden men bleed in the dark for Edmund's murder. See that Rowan answers when spring comes.\""
+        },
+        {
+          "speaker": "lady_beatrice",
+          "display_text": "\"The charter holds, and Frost Gate opens under Ash Order law. No spears from House Ashford cross today. Say how you seal your own part before you ride south.\""
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Not a blade drawn, and still a lord steps down. Winter law cuts deeper than steel.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Clean ink, warm hall, zero burials. I could almost grow fond of monks if they paid in silver.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_dip_end_charter",
+          "label": "Witness the peaceful transfer under temple law and take the open road south.",
+          "effects": {
+            "honor_delta": 5,
+            "rep_delta": {
+              "ash_order": 5
+            },
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_dip_end_honor_cedric",
+          "label": "Ask Brother Martin to record Lord Cedric's restraint and Edmund's rightful honor in the chronicle.",
+          "effects": {
+            "honor_delta": 10,
+            "rep_delta": {
+              "house_halden": 10,
+              "ash_order": 5
+            },
+            "approval_delta": {
+              "elena": 5
+            },
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_dip_end_expose_guild",
+          "label": "Hand over the powder ledger so the Ash Order fines the Salt & Iron Guild.",
+          "conditions": {
+            "has_item": "powder_ledger"
+          },
+          "locked_hint": "Requires carrying the missing powder ledger.",
+          "effects": {
+            "take_items": [
+              "powder_ledger"
+            ],
+            "rep_delta": {
+              "ash_order": 10,
+              "salt_iron_guild": -15
+            },
+            "approval_delta": {
+              "elena": 5,
+              "tobias": -5
+            },
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_dip_end_spare_guild",
+          "label": "Keep Thomas Bale's name out of the charter as you promised and depart quietly.",
+          "conditions": {
+            "any_of": [
+              {
+                "flags": {
+                  "promised_bale_silence": true
+                }
+              },
+              {
+                "flags": {
+                  "guild_blackmailed": true
+                }
+              }
+            ]
+          },
+          "locked_hint": "Requires a prior bargain with Thomas Bale.",
+          "effects": {
+            "honor_delta": -5,
+            "rep_delta": {
+              "salt_iron_guild": 10
+            },
+            "approval_delta": {
+              "tobias": 5
+            },
+            "next": "@epilogue"
+          }
+        }
+      ]
+    },
+    {
+      "id": "finale_shadow_victory_01",
+      "location": "Frost Gate Bridge",
+      "background": "frost_gate_bridge",
+      "on_enter": {
+        "set_flags": {
+          "main_frost_gate_holder": "lanterns"
+        }
+      },
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "The heavy crossbar lies shattered in drifting ash, and the stone span stands clear. Corvin's oathless blades hold both watchtower stairs while distant shouts fade back toward the inner yard."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "bridge_sabotaged_quiet": true
+            }
+          },
+          "display_text": "No watch bell ever rang across the gorge. Tied spearmen stare silently through grey smoke beside cold braziers while the southern road opens unchallenged."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "shadow_used_cover": true
+            }
+          },
+          "display_text": "Heavy pitch smoke still pools between the wet stone rails, veiling dropped spears and darkened snow until morning winds sweep the bridge clean."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "guild_distraction": true
+            }
+          },
+          "display_text": "Orange glare stains the drifting sleet above the Salt & Iron doors, where Thomas Bale's panic fire still draws Halden guards far away from the crossing."
+        },
+        {
+          "speaker": "lantern_broker",
+          "display_text": "\"The gate is ours until thaw, and Halden steel sits blind behind barred walls. Take your share of smugglers' silver before the blizzard buries our boots.\""
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "Ahead, the mountain road plunges south into wind and swirling white haze. Dawn will find smoke, broken timber, and no clear trail pointing back to your hand."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Quiet exit, full pouch, nobody chasing through the drifts. Hard to write a cleaner night than that.\""
+        },
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"We broke a garrison in the dark and called it passage. Do not ask me to look back.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_shadow_vic_vanish",
+          "label": "Slip straight into the blizzard without Corvin's silver and leave the crossing behind.",
+          "effects": {
+            "honor_delta": 5,
+            "rep_delta": {
+              "black_lanterns": 5
+            },
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_shadow_vic_take_cut",
+          "label": "Claim your cut of smugglers' silver before disappearing down the southern ridge.",
+          "effects": {
+            "silver_delta": 40,
+            "honor_delta": -10,
+            "rep_delta": {
+              "black_lanterns": 10
+            },
+            "approval_delta": {
+              "tobias": 5,
+              "elena": -10
+            },
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_shadow_vic_leave_ledger",
+          "label": "Nail the powder ledger to the watch post so Lord Cedric finally learns who killed Edmund.",
+          "conditions": {
+            "has_item": "powder_ledger"
+          },
+          "locked_hint": "Requires carrying the missing powder ledger.",
+          "effects": {
+            "take_items": [
+              "powder_ledger"
+            ],
+            "honor_delta": 10,
+            "rep_delta": {
+              "house_halden": 10,
+              "ash_order": 5
+            },
+            "approval_delta": {
+              "elena": 10
+            },
+            "next": "@epilogue"
+          }
+        }
+      ]
+    },
+    {
+      "id": "finale_shadow_defeat_01",
+      "location": "Lower Gorge Trail",
+      "background": "mountain_pass_blizzard",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Spears drive you back off the slick arch before the crossbar drops. Blowing sleet blinds the wall archer long enough for Corvin's smoke flares to break the line and cover your scramble down the culvert steps."
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "Bitter wind scours the narrow gorge trail far beneath the bridge. Overhead, warning bells hammer through the blizzard as Halden watch lanterns sweep blindly across the icy stone."
+        },
+        {
+          "speaker": "lantern_broker",
+          "display_text": "\"The watch held the bar tonight, yet nobody pinned our faces on that stone. Slide south into the drifts before Lord Cedric doubles the road patrols.\""
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "Elena checks her cloak strap behind the granite ledge, jaw tight with cold anger. Still, she holds her pace beside you rather than turning back toward the garrison."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "Tobias shakes wet soot from his sleeves and glances once up at the ringing bell tower, already measuring the steepest path clear of the storm."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"A missed strike is still better than iron cuffs. Keep moving until the cliff breaks the bells.\""
+        },
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Blood spilled in the snow for nothing, and Rowan still walks free behind that wall.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_shadow_def_escape",
+          "label": "Scatter south into the storm while Lord Cedric keeps Frost Gate sealed behind you.",
+          "effects": {
+            "set_flags": {
+              "main_frost_gate_holder": "cedric"
+            },
+            "honor_delta": -5,
+            "rep_delta": {
+              "house_halden": -10,
+              "black_lanterns": 5
+            },
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_shadow_def_give_martin",
+          "label": "Leave the powder ledger with Brother Martin at the shrine before vanishing down the gorge.",
+          "conditions": {
+            "has_item": "powder_ledger"
+          },
+          "locked_hint": "Requires carrying the missing powder ledger.",
+          "effects": {
+            "set_flags": {
+              "main_frost_gate_holder": "beatrice",
+              "rowan_arrested": true
+            },
+            "take_items": [
+              "powder_ledger"
+            ],
+            "honor_delta": 10,
+            "rep_delta": {
+              "ash_order": 10,
+              "black_lanterns": -5
+            },
+            "approval_delta": {
+              "elena": 10
+            },
+            "next": "@epilogue"
+          }
+        },
+        {
+          "id": "c_shadow_def_rally_bale",
+          "label": "Send Corvin's runner to panic Thomas Bale so the watch loses the gate in the confusion.",
+          "conditions": {
+            "flags": {
+              "guild_blackmailed": true
+            }
+          },
+          "locked_hint": "Requires having blackmailed Thomas Bale.",
+          "effects": {
+            "set_flags": {
+              "main_frost_gate_holder": "lanterns"
+            },
+            "honor_delta": -10,
+            "rep_delta": {
+              "black_lanterns": 10,
+              "salt_iron_guild": -10
+            },
+            "approval_delta": {
+              "tobias": 10
+            },
+            "next": "@epilogue"
+          }
+        }
+      ]
+    }
+  ]
+}

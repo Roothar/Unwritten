@@ -16,7 +16,7 @@ docker compose up -d --build
 
 ```bash
 docker build -t unwritten .
-docker run -d --name unwritten --restart unless-stopped -p 8085:8000 \
+docker run -d --name unwritten --restart unless-stopped -p 8502:8000 \
   -v /mnt/user/appdata/unwritten/content:/data/content \
   -v /mnt/user/appdata/unwritten/saves:/data/saves \
   -v /mnt/user/appdata/unwritten/audio_cache:/data/audio_cache \
@@ -24,7 +24,19 @@ docker run -d --name unwritten --restart unless-stopped -p 8085:8000 \
   unwritten
 ```
 
-Gra jest pod adresem `http://ADRES_SERWERA:8085`. Nie ma logowania, więc nie wystawiaj portu do internetu.
+Gra jest pod adresem `http://ADRES_SERWERA:8502`. Nie ma logowania, więc nie wystawiaj portu do internetu.
+
+Kampania „The Frost Gate” jest w obrazie, więc od razu można zacząć nową grę. Własne paczki można wgrać (rozpakowane) do `/mnt/user/appdata/unwritten/content/campaigns/`.
+
+## Aktualizacja
+
+```bash
+cd /mnt/user/appdata/unwritten/source
+git pull
+docker compose up -d --build
+```
+
+Bez Compose: po `git pull` zbuduj obraz, usuń stary kontener w zakładce **Docker** i uruchom go ponownie poleceniem `docker run` z góry. Zapisy zostają w folderze `saves`.
 
 ## Praca lokalna
 

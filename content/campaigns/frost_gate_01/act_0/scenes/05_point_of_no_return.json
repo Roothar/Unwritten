@@ -1,0 +1,855 @@
+{
+  "scenes": [
+    {
+      "id": "watch_crossroads_01",
+      "location": "Frost Gate Overlook",
+      "background": "frost_gate_courtyard",
+      "rest": true,
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Midnight settles hard over Frost Gate. The storm drives sleet across the slate roofs, smothering every hoofbeat and distant horn. Beneath the lee of the gatehouse wall, you catch your breath beside a low brazier and check your straps and steel."
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "The pieces sit plain before you now. Captain Rowan struck Edmund down to shield guild silver, and the watch holds its breath behind barred doors. Only one road out of this night remains."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "has_item": "powder_ledger"
+          },
+          "display_text": "Inside your coat, the brass-clasped powder ledger rests heavy against your ribs. With Rowan's own mark linked to six off-book shipments, Lord Cedric cannot dismiss the truth as rumor."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "guild_blackmailed": true
+            }
+          },
+          "display_text": "Bale's silver weighs quietly in your purse, yet the missing ledger pages are gone. Whatever verdict you force tonight must rest on your voice, witnesses, or steel."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "elena_will_testify": true
+            }
+          },
+          "display_text": "Elena keeps one gloved hand near her sword belt. She has chosen her duty, though the cost of naming her old captain lingers behind her eyes."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "elena_secret_kept": true
+            }
+          },
+          "display_text": "Elena watches the snow fall into the brazier in silence, grateful that you shielded her name from the coming storm."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "elena_forced_testimony": true
+            }
+          },
+          "display_text": "Elena stands a full pace apart from the fire, stiff and cold. She will keep her word if pressed, yet trust between you has worn thin."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "elena_decides_alone": true
+            }
+          },
+          "display_text": "Elena meets your gaze without flinching. Whatever happens inside the hall, she walks toward the judgment of her own free will."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Once we step into that hall or onto that bridge, there is no turning back before dawn.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Pick the story you can survive. Heroes leave nice statues; survivors take the warm road down.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_choose_honor",
+          "label": "Climb to the great hall and lay the murder before Lord Cedric Halden.",
+          "effects": {
+            "set_flags": {
+              "chose_honor": true
+            },
+            "next": "honor_accusation_01"
+          }
+        },
+        {
+          "id": "c_choose_diplomacy",
+          "label": "Return to the Ash Order cloister and execute Lady Beatrice's charter.",
+          "effects": {
+            "set_flags": {
+              "chose_diplomacy": true
+            },
+            "next": "diplomacy_pact_01"
+          }
+        },
+        {
+          "id": "c_choose_shadow",
+          "label": "Descend to the drainage vaults and launch Corvin's night strike on the bridge.",
+          "effects": {
+            "set_flags": {
+              "chose_shadow": true
+            },
+            "next": "shadow_prep_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "honor_accusation_01",
+      "location": "Keep Great Hall",
+      "background": "frost_gate_hall",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Torchlight ripples across the timber banners of the great hall. Lord Cedric rises from his carved stool as you step past the spear guard, his face carved thin by grief and winter light."
+        },
+        {
+          "speaker": "lord_cedric",
+          "display_text": "\"The storm deepens and my gate stays dead. If you know who spilled Edmund's blood on my own stair, speak his name now before every man under this roof.\""
+        },
+        {
+          "speaker": "captain_rowan",
+          "display_text": "\"Hold, my lord. A wanderer points fingers easily when the wind traps us all. Show proof or keep your slander off my watch.\""
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "rowan_alerted": true
+            }
+          },
+          "display_text": "Beside the pillar stands Sergeant Marek, a scarred veteran gripping a broad-headed watch spear. Rowan already bought time to bring his most loyal blade inside the hall."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "has_item": "powder_ledger"
+          },
+          "display_text": "You lift the iron-bound ledger slightly from your coat so the broken tower stamp catches the firelight. Rowan's knuckles whiten hard around his pommel."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "elena_will_testify": true
+            }
+          },
+          "display_text": "Elena takes one measured step forward into the brazier glow, keeping her blade sheathed while fixing her eyes directly on her former captain."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "elena_decides_alone": true
+            }
+          },
+          "display_text": "Without waiting for your signal, Elena steps past you and bows rigidly to Lord Cedric, her voice clear across the quiet hall."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Watch the side door behind Marek. Soldiers rarely draw inside a lord's hall unless paid twice.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_honor_present_ledger",
+          "label": "Lay the missing powder ledger before Lord Cedric and expose the silver payouts to Rowan.",
+          "conditions": {
+            "has_item": "powder_ledger"
+          },
+          "locked_hint": "Requires the missing powder ledger.",
+          "effects": {
+            "set_flags": {
+              "cedric_convinced": true
+            },
+            "honor_delta": 10,
+            "rep_delta": {
+              "house_halden": 15
+            },
+            "xp": 60,
+            "next": "honor_duel_setup_01"
+          }
+        },
+        {
+          "id": "c_honor_elena_speaks",
+          "label": "Call on Elena to tell the hall what she witnessed on the tower stair.",
+          "conditions": {
+            "any_of": [
+              {
+                "flags": {
+                  "elena_will_testify": true
+                }
+              },
+              {
+                "flags": {
+                  "elena_decides_alone": true
+                }
+              }
+            ]
+          },
+          "locked_hint": "Requires Elena willing to testify.",
+          "effects": {
+            "set_flags": {
+              "cedric_convinced": true,
+              "elena_spoke_publicly": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "house_halden": 10
+            },
+            "xp": 60,
+            "next": "honor_duel_setup_01"
+          }
+        },
+        {
+          "id": "c_honor_persuade_cedric",
+          "label": "Lay out the lime stains, the missing powder, and Rowan's hasty lies about Black Lanterns.",
+          "check": {
+            "skill": "persuasion",
+            "dc": 13,
+            "bonus_flag": "cedric_doubts_watch"
+          },
+          "on_success": {
+            "set_flags": {
+              "cedric_convinced": true
+            },
+            "honor_delta": 10,
+            "rep_delta": {
+              "house_halden": 10
+            },
+            "xp": 60,
+            "next": "honor_duel_setup_01"
+          },
+          "on_fail": {
+            "set_flags": {
+              "rowan_alerted": true
+            },
+            "rep_delta": {
+              "house_halden": -5
+            },
+            "next": "honor_duel_setup_01"
+          }
+        },
+        {
+          "id": "c_honor_sworn_word",
+          "label": "Name Captain Rowan openly on your own word and demand he answer under border custom.",
+          "effects": {
+            "honor_delta": 5,
+            "next": "honor_duel_setup_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "honor_duel_setup_01",
+      "location": "Frost Gate Bridgehead",
+      "background": "frost_gate_bridge",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Lord Cedric marches the watch outside beneath the spitting bridge braziers. Spearmen form a hollow ring in the packed snow while the wind howls cleanly across the gorge."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "cedric_convinced": true
+            }
+          },
+          "display_text": "Cedric's jaw sets like iron as he points at his captain. The evidence leaves Rowan no retreat behind words, only surrender or bare steel."
+        },
+        {
+          "speaker": "elena",
+          "conditions": {
+            "flags": {
+              "elena_spoke_publicly": true
+            }
+          },
+          "display_text": "\"It is done. He heard my voice before the spears. Finish this cleanly, without cruelty.\""
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "rowan_alerted": true
+            }
+          },
+          "display_text": "Captain Rowan unbuckles his cloak, yet Sergeant Marek steps cleanly across his front, slamming the butt of his spear into the crusted ice."
+        },
+        {
+          "speaker": "sergeant_marek",
+          "conditions": {
+            "flags": {
+              "rowan_alerted": true
+            }
+          },
+          "display_text": "\"By garrison law, a captain accused without a lord's writ may name his champion. Step inside the lantern ring and take my spear instead.\""
+        },
+        {
+          "speaker": "captain_rowan",
+          "display_text": "\"Old law holds on this bridge. Yield your accusation now, let Lord Cedric rule without blood, or step into the ring and prove your truth with steel.\""
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Keep your feet inside the ash patches. The windward stones turn pure glass under snow.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_duel_champion",
+          "label": "Accept Sergeant Marek's spear challenge in the circle to break Rowan's shield.",
+          "conditions": {
+            "flags": {
+              "rowan_alerted": true
+            },
+            "min_honor": 10
+          },
+          "locked_hint": "Requires Rowan to name a champion and enough honor for a duel.",
+          "effects": {
+            "set_flags": {
+              "dueled_champion": true
+            },
+            "honor_delta": 10,
+            "start_combat": "enc_marek_duel",
+            "on_combat_win": "finale_honor_victory_01",
+            "on_combat_lose": "finale_honor_defeat_01",
+            "on_combat_flee": "finale_honor_flee_01"
+          }
+        },
+        {
+          "id": "c_duel_rowan",
+          "label": "Challenge Captain Rowan himself to answer for Edmund's blood in single combat.",
+          "conditions": {
+            "min_honor": 10
+          },
+          "locked_hint": "Requires enough honor to demand single combat.",
+          "effects": {
+            "set_flags": {
+              "dueled_rowan": true
+            },
+            "honor_delta": 10,
+            "start_combat": "enc_rowan_duel",
+            "on_combat_win": "finale_honor_victory_01",
+            "on_combat_lose": "finale_honor_defeat_01",
+            "on_combat_flee": "finale_honor_flee_01"
+          }
+        },
+        {
+          "id": "c_honor_ash_verdict",
+          "label": "Demand Captain Rowan lay down his katana peacefully before Lord Cedric's spears.",
+          "conditions": {
+            "flags": {
+              "cedric_convinced": true
+            }
+          },
+          "locked_hint": "Requires Lord Cedric to be convinced by your proof or testimony.",
+          "effects": {
+            "honor_delta": 5,
+            "rep_delta": {
+              "house_halden": 10,
+              "ash_order": 5
+            },
+            "xp": 120,
+            "next": "finale_honor_arrest_01"
+          }
+        },
+        {
+          "id": "c_honor_persuade_guards",
+          "label": "Appeal directly to the watching spearmen and refuse to bleed for a bribed captain.",
+          "check": {
+            "skill": "persuasion",
+            "dc": 13,
+            "bonus_flag": "elena_will_testify"
+          },
+          "on_success": {
+            "honor_delta": 5,
+            "rep_delta": {
+              "house_halden": 10
+            },
+            "xp": 120,
+            "next": "finale_honor_arrest_01"
+          },
+          "on_fail": {
+            "rep_delta": {
+              "house_halden": -5
+            },
+            "next": "diplomacy_pact_01"
+          }
+        },
+        {
+          "id": "c_honor_yield_to_diplomacy",
+          "label": "Withdraw from the ring and place the dispute under Lady Beatrice and the Ash Order charter.",
+          "effects": {
+            "next": "diplomacy_pact_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "diplomacy_pact_01",
+      "location": "Ash Order Cloister",
+      "background": "ash_cloister",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Lanterns burn steady under the cloister eaves while wind scatters frost across the ink table. Lady Beatrice Vance awaits beside Brother Martin, a crimson ribbon tied cleanly around the rolled temple charter."
+        },
+        {
+          "speaker": "lady_beatrice",
+          "display_text": "\"The hour is late and Lord Cedric grows tired. Once our witnesses sign this writ, Ash Order law assumes the pass, Rowan faces trial at thaw, and no blood soils the snow.\""
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "beatrice_has_proof": true
+            }
+          },
+          "display_text": "The original powder ledger already rests safely beside the temple inkpot. Brother Martin's neat copy carries every payout signed with Rowan's watch mark."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "beatrice_backs_trial": true
+            }
+          },
+          "display_text": "True to her earlier pledge, Lady Beatrice added a plain clause requiring Captain Rowan to answer openly for Edmund's death before temple chroniclers."
+        },
+        {
+          "speaker": "brother_martin",
+          "display_text": "\"A stamped seal or hard proof silences proud men quickly. Without them, Lord Cedric will still bow to the charter, though bitterness will linger behind his eyes.\""
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"No blade drawn, no widow made. Yet Lord Cedric will never forget who moved his hand.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Paper lasts longer than men, right up until someone brings a candle close enough.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_dip_present_charter_proof",
+          "label": "Pin the missing powder ledger to the charter so Lord Cedric has no ground left to argue.",
+          "conditions": {
+            "has_item": "powder_ledger"
+          },
+          "locked_hint": "Requires the missing powder ledger.",
+          "effects": {
+            "set_flags": {
+              "charter_airtight": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "ash_order": 15
+            },
+            "xp": 120,
+            "next": "finale_diplomacy_01"
+          }
+        },
+        {
+          "id": "c_dip_invoke_seal",
+          "label": "Seal the charter under temple protocol and lead the monks straight to the great hall.",
+          "conditions": {
+            "has_item": "ash_travel_seal"
+          },
+          "locked_hint": "Requires an Ash Order travel seal.",
+          "check": {
+            "skill": "etiquette",
+            "dc": 13,
+            "bonus_flag": "beatrice_impressed"
+          },
+          "on_success": {
+            "set_flags": {
+              "charter_airtight": true
+            },
+            "rep_delta": {
+              "ash_order": 10
+            },
+            "xp": 120,
+            "next": "finale_diplomacy_01"
+          },
+          "on_fail": {
+            "rep_delta": {
+              "ash_order": -5
+            },
+            "next": "finale_diplomacy_01"
+          }
+        },
+        {
+          "id": "c_dip_persuade_cedric_peace",
+          "label": "Offer Lord Cedric honorable terms so he yields the gate without shame before his garrison.",
+          "check": {
+            "skill": "persuasion",
+            "dc": 13,
+            "bonus_flag": "martin_briefed"
+          },
+          "on_success": {
+            "set_flags": {
+              "cedric_steps_gracefully": true
+            },
+            "honor_delta": 10,
+            "rep_delta": {
+              "house_halden": 5,
+              "ash_order": 10
+            },
+            "xp": 120,
+            "next": "finale_diplomacy_01"
+          },
+          "on_fail": {
+            "rep_delta": {
+              "house_halden": -10
+            },
+            "next": "finale_diplomacy_01"
+          }
+        },
+        {
+          "id": "c_dip_sign_charter_now",
+          "label": "Sign the charter as neutral witness and march beside Brother Martin to claim the gate.",
+          "effects": {
+            "rep_delta": {
+              "ash_order": 10,
+              "house_halden": -5
+            },
+            "xp": 120,
+            "next": "finale_diplomacy_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shadow_prep_01",
+      "location": "Drainage Vaults",
+      "background": "cistern_postern",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Below the well, Corvin's oathless blades blacken their steel with lamp soot. Two squat kegs of dry powder sit strapped to wooden sleds beside coils of tarred slow-match."
+        },
+        {
+          "speaker": "lantern_broker",
+          "display_text": "\"The storm covers our lanterns now. Once we open the bridge, Halden's watch breaks in the dark and our sleds roll free down the mountain road.\""
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "has_postern_password": true
+            }
+          },
+          "display_text": "With the wounded courier's salt-and-ash word, Corvin's scouts can slip straight beneath the south watchtower before any bell rope is touched."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "guild_blackmailed": true
+            }
+          },
+          "display_text": "A frightened message from Thomas Bale lies damp on the cask lid. The factor promised to ring the warehouse fire bell the instant you raise a lamp."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "corvin_fears_player": true
+            }
+          },
+          "display_text": "Corvin keeps his eyes lowered and hands you the dry slow-match himself, careful not to test the sharp edge of your temper tonight."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Smoke first, steel second, exit third. Anyone who reverses that order stays on the bridge till spring.\""
+        },
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Men will die in the dark without knowing why. Do not call this justice.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_shadow_use_password",
+          "label": "Use the courier's password to send Corvin's scouts behind the watchtower before the strike.",
+          "conditions": {
+            "flags": {
+              "has_postern_password": true
+            }
+          },
+          "locked_hint": "Requires the password to the underground postern.",
+          "effects": {
+            "set_flags": {
+              "bridge_bypass_ready": true
+            },
+            "rep_delta": {
+              "black_lanterns": 10
+            },
+            "xp": 60,
+            "next": "shadow_bridge_approach_01"
+          }
+        },
+        {
+          "id": "c_shadow_use_smoke_kit",
+          "label": "Hand Tobias a smoke bomb to choke the bridge braziers before the watch spots your blades.",
+          "cost": {
+            "items": [
+              "smoke_bomb"
+            ]
+          },
+          "locked_hint": "Requires a smoke bomb.",
+          "effects": {
+            "set_flags": {
+              "bridge_smoke_primed": true
+            },
+            "approval_delta": {
+              "tobias": 5
+            },
+            "xp": 60,
+            "next": "shadow_bridge_approach_01"
+          }
+        },
+        {
+          "id": "c_shadow_guild_extort",
+          "label": "Send word for Thomas Bale to light a decoy fire at the warehouse doors.",
+          "conditions": {
+            "flags": {
+              "guild_blackmailed": true
+            }
+          },
+          "locked_hint": "Requires having blackmailed Thomas Bale.",
+          "effects": {
+            "set_flags": {
+              "bridge_bypass_ready": true,
+              "guild_distraction": true
+            },
+            "rep_delta": {
+              "salt_iron_guild": -5,
+              "black_lanterns": 10
+            },
+            "xp": 60,
+            "next": "shadow_bridge_approach_01"
+          }
+        },
+        {
+          "id": "c_shadow_strike_now",
+          "label": "Take a shuttered lantern and climb straight up the cistern stair toward the bridge arch.",
+          "effects": {
+            "set_flags": {
+              "shadow_direct_strike": true
+            },
+            "next": "shadow_bridge_approach_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shadow_bridge_approach_01",
+      "location": "Frost Gate Bridge",
+      "background": "frost_gate_bridge",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Snow pours sideways across the narrow arch of Frost Gate. Ahead, Sergeant Marek stands beneath the double iron braziers with two spearmen flanking the crossbar and a wall archer crouched above the parapet."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "bridge_smoke_primed": true
+            }
+          },
+          "display_text": "Damp pitch billows thick across the left side of the span, eating the brazier glare into pale grey cloud. The watch coughs and shifts blind along the stone rail."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "bridge_bypass_ready": true
+            }
+          },
+          "display_text": "Farther down the arch, a quiet whistle lifts through the blizzard from Corvin's scouts already behind the gatehouse post. The north bolt hangs unguarded for a dozen breaths."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "shadow_direct_strike": true
+            }
+          },
+          "display_text": "Beside the outer arch, Corvin tightens the strap on his dagger and signals the blades forward. One breath later the bridge watch spots dark shapes moving inside the storm."
+        },
+        {
+          "speaker": "sergeant_marek",
+          "display_text": "\"Hold the bar! Lanterns up on the wall. Someone cut the windbreak ropes!\""
+        }
+      ],
+      "banter": [
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Hug the stone covers and break their archer first. Long arrows ruin a quiet exit.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_bridge_slip_past",
+          "label": "Slip through the drifting ash, lift the gate crossbar, and let Corvin take the span unseen.",
+          "conditions": {
+            "flags": {
+              "bridge_bypass_ready": true
+            }
+          },
+          "locked_hint": "Requires opening a diversion or bypass route first.",
+          "check": {
+            "skill": "stealth",
+            "dc": 13,
+            "bonus_flag": "bridge_smoke_primed"
+          },
+          "on_success": {
+            "set_flags": {
+              "bridge_sabotaged_quiet": true
+            },
+            "rep_delta": {
+              "black_lanterns": 15,
+              "house_halden": -10
+            },
+            "xp": 120,
+            "next": "finale_shadow_victory_01"
+          },
+          "on_fail": {
+            "rep_delta": {
+              "black_lanterns": 5,
+              "house_halden": -15
+            },
+            "start_combat": "enc_bridge_night",
+            "on_combat_win": "finale_shadow_victory_01",
+            "on_combat_lose": "finale_shadow_defeat_01"
+          }
+        },
+        {
+          "id": "c_bridge_last_mercy",
+          "label": "Shout a false fire warning toward the salt warehouse to draw Marek off the crossbar.",
+          "check": {
+            "skill": "deception",
+            "dc": 16,
+            "bonus_flag": "guild_distraction"
+          },
+          "on_success": {
+            "set_flags": {
+              "bridge_sabotaged_quiet": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "black_lanterns": 15
+            },
+            "xp": 120,
+            "next": "finale_shadow_victory_01"
+          },
+          "on_fail": {
+            "rep_delta": {
+              "house_halden": -15
+            },
+            "start_combat": "enc_bridge_night",
+            "on_combat_win": "finale_shadow_victory_01",
+            "on_combat_lose": "finale_shadow_defeat_01"
+          }
+        },
+        {
+          "id": "c_bridge_smoke_advance",
+          "label": "Charge straight into the smoke cloud to scatter the spearmen before the archer clears his aim.",
+          "conditions": {
+            "flags": {
+              "bridge_smoke_primed": true
+            }
+          },
+          "locked_hint": "Requires priming smoke cover in the vaults.",
+          "effects": {
+            "set_flags": {
+              "shadow_used_cover": true
+            },
+            "rep_delta": {
+              "black_lanterns": 15,
+              "house_halden": -15
+            },
+            "approval_delta": {
+              "tobias": 10,
+              "elena": -10
+            },
+            "start_combat": "enc_bridge_night",
+            "on_combat_win": "finale_shadow_victory_01",
+            "on_combat_lose": "finale_shadow_defeat_01"
+          }
+        },
+        {
+          "id": "c_bridge_launch_battle",
+          "label": "Draw steel beside Corvin's blades and break Sergeant Marek's line across the bridge.",
+          "effects": {
+            "honor_delta": -10,
+            "rep_delta": {
+              "black_lanterns": 15,
+              "house_halden": -15
+            },
+            "approval_delta": {
+              "elena": -10,
+              "tobias": 10
+            },
+            "start_combat": "enc_bridge_night",
+            "on_combat_win": "finale_shadow_victory_01",
+            "on_combat_lose": "finale_shadow_defeat_01"
+          }
+        }
+      ]
+    }
+  ]
+}

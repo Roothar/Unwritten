@@ -1,0 +1,12 @@
+{
+  "format": "unwritten-pack",
+  "format_version": "1.0",
+  "kind": "world",
+  "id": "frost_gate_01",
+  "version": "0.1.0",
+  "title": "The Frost Gate",
+  "description": "A blizzard, a closed bridge and a murdered lord.",
+  "language": "en",
+  "author": "Unwritten",
+  "requires": null
+}
