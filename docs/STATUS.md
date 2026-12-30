@@ -1,11 +1,12 @@
 # STATUS
 
-**Teraz:** plan i formaty gotowe do akceptacji. Kodu jeszcze nie ma.
+**Teraz:** szkielet (Etap 0) gotowy w kodzie. Do sprawdzenia przez Łukasza: uruchomienie na Unraidzie ([README](../README.md)).
+**Następne:** Etap 1 (testy, stan, dialogi, walidator grafu, prosty UI, 5 scen testowych).
 
 | Etap | Stan |
 |---|---|
-| 0. Szkielet, Docker, schematy | następny |
-| 1. Rdzeń tekstowy i walidator | czeka |
+| 0. Szkielet, Docker, schematy | gotowy, czeka na uruchomienie na Unraidzie |
+| 1. Rdzeń tekstowy i walidator | następny |
 | 2. Mały grywalny wycinek | czeka |
 | 3. Pełna walka i audio | czeka |
 | 4. Pełny Prolog i ekran importu | czeka |
@@ -28,3 +29,4 @@
 ## Dziennik
 
 - 2026-12-30: powstały plan, zasady, format paczek i instrukcje dla Gemini.
+- 2026-12-30: Etap 0: FastAPI, SQLite z migracją, `schemas.py`, `rng.py`, walidator struktury, Docker, GitHub Actions.
