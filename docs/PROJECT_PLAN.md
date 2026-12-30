@@ -48,7 +48,7 @@ services:
     container_name: unwritten
     restart: unless-stopped
     ports:
-      - "8085:8000"
+      - "8502:8000"
     volumes:
       - /mnt/user/appdata/unwritten/content:/data/content
       - /mnt/user/appdata/unwritten/saves:/data/saves

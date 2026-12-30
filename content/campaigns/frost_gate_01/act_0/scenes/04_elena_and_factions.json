@@ -1,0 +1,802 @@
+{
+  "scenes": [
+    {
+      "id": "warehouse_defeat_01",
+      "location": "Snowy Yard Alley",
+      "background": "frost_gate_courtyard",
+      "on_enter": {
+        "set_flags": {
+          "guild_fought": true,
+          "warehouse_defeated": true
+        }
+      },
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Snow fills your mouth where the spearmen threw you from the warehouse door. Behind you, the oak bar slams home across the shutters. Cold air settles against bruised ribs."
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "Through the swirling drift, a hired boy slips out of Bale's rear lane carrying a wax-sealed bundle. He turns straight toward the low iron stair beside the courtyard well."
+        },
+        {
+          "speaker": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Get up slowly. The warehouse stays shut for now, yet the factor still fears the monks and the vault beneath this stone.\""
+        },
+        {
+          "speaker": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Salt water stings less than a musket ball. Follow the boy to the drain stair, or let the monks crack that door for us.\""
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"A lost skirmish teaches faster than pride. Pick a sharper angle before dawn.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_defeat_to_cloister",
+          "label": "Brush the snow from your coat and go to the Ash Order cloister.",
+          "effects": {
+            "next": "ash_cloister_01"
+          }
+        },
+        {
+          "id": "c_defeat_to_vault",
+          "label": "Follow the runner's tracks down the iron stair toward the drainage vault.",
+          "effects": {
+            "next": "lantern_vault_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ash_cloister_01",
+      "location": "Ash Order Cloister",
+      "background": "ash_cloister",
+      "on_enter": {
+        "set_flags": {
+          "met_beatrice": true
+        }
+      },
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Cedar beams shelter a narrow stone walk above the gorge. Grey ink scrolls lie weighted with river pebbles beside a low brazier. Two figures turn as snow falls off your boots."
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "Lady Beatrice Vance wears fur-trimmed slate silk over plain traveling wool, her posture exact as temple script. Beside her, Brother Martin folds his ink-stained sleeves beneath his hands."
+        },
+        {
+          "speaker": "lady_beatrice",
+          "display_text": "\"You crossed Frost Gate in the worst storm of the season. House Ashford watches this bridge with patience, though patience ends when Lord Cedric blames innocent travelers for Edmund's death.\""
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "has_item": "powder_ledger"
+          },
+          "display_text": "A brass-clasped ledger rests heavy inside your coat, linking Captain Rowan's watch mark straight to missing guild powder. Martin's gaze pauses on the dry corner beneath your lapel."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "guild_blackmailed": true
+            }
+          },
+          "display_text": "Guild silver weighs quietly in your purse, bought with the missing ledger pages. Bale will hold his silence, yet you still stand before the temple without inked proof."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "courier_saved": true
+            }
+          },
+          "display_text": "Brother Martin dips his head once in quiet recognition, recalling the damp linen and steady breath you left behind at the roadside shrine below the parapet."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "courier_robbed": true
+            }
+          },
+          "display_text": "Brother Martin narrows his eyes and draws the ash-grey robe tighter around his wrists. Word travels fast up the cliff path when a stranger steals a dying man's seal."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "warehouse_defeated": true
+            }
+          },
+          "display_text": "Lady Beatrice notes the fresh salt crust on your sleeve and the scrape along your coat. She asks no question about the noise from the warehouse yard."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"She speaks for Ashford without drawing steel. Measure every syllable before you answer.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Neat sleeves, sharp ink, and a cold price hiding under the temple seal.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_cloister_show_ledger",
+          "label": "Place the missing powder ledger on the brazier table so Lady Beatrice can read the payouts.",
+          "conditions": {
+            "has_item": "powder_ledger"
+          },
+          "locked_hint": "Requires the missing powder ledger.",
+          "effects": {
+            "set_flags": {
+              "beatrice_has_proof": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "ash_order": 10
+            },
+            "approval_delta": {
+              "elena": 5
+            },
+            "xp": 60,
+            "next": "beatrice_terms_01"
+          }
+        },
+        {
+          "id": "c_cloister_invoke_seal",
+          "label": "Present the Ash Order travel seal and speak strictly under temple arbitration.",
+          "conditions": {
+            "has_item": "ash_travel_seal"
+          },
+          "locked_hint": "Requires an Ash Order travel seal.",
+          "check": {
+            "skill": "etiquette",
+            "dc": 13,
+            "bonus_flag": "bg_envoy"
+          },
+          "on_success": {
+            "set_flags": {
+              "beatrice_impressed": true
+            },
+            "rep_delta": {
+              "ash_order": 10
+            },
+            "xp": 60,
+            "next": "beatrice_terms_01"
+          },
+          "on_fail": {
+            "rep_delta": {
+              "ash_order": -5
+            },
+            "next": "beatrice_terms_01"
+          }
+        },
+        {
+          "id": "c_cloister_tell_courier",
+          "label": "Deliver the wounded courier's warning about guild riders above the gorge.",
+          "conditions": {
+            "flags": {
+              "courier_saved": true
+            }
+          },
+          "locked_hint": "Requires saving the wounded courier.",
+          "effects": {
+            "set_flags": {
+              "beatrice_impressed": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "ash_order": 10
+            },
+            "xp": 60,
+            "next": "beatrice_terms_01"
+          }
+        },
+        {
+          "id": "c_cloister_press_beatrice",
+          "label": "Ask plainly what House Ashford gains if Lord Cedric loses Frost Gate before thaw.",
+          "check": {
+            "skill": "persuasion",
+            "dc": 13,
+            "bonus_flag": "martin_briefed"
+          },
+          "on_success": {
+            "set_flags": {
+              "beatrice_impressed": true
+            },
+            "rep_delta": {
+              "ash_order": 5
+            },
+            "xp": 60,
+            "next": "beatrice_terms_01"
+          },
+          "on_fail": {
+            "next": "beatrice_terms_01"
+          }
+        },
+        {
+          "id": "c_cloister_leave_for_vault",
+          "label": "Excuse yourself politely and climb down toward the drainage vaults beneath the well.",
+          "effects": {
+            "next": "lantern_vault_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "beatrice_terms_01",
+      "location": "Ash Order Cloister",
+      "background": "ash_cloister",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Lady Beatrice folds her hands inside her sleeves. Down in the courtyard, torches flare white against the blowing sleet as a patrol changes posts on the bridge arch."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "beatrice_has_proof": true
+            }
+          },
+          "display_text": "She runs one gloved fingertip down the ink columns tying off-book powder to Captain Rowan's watch mark. Her breathing steadies, sharp and satisfied beneath the silence."
+        },
+        {
+          "speaker": "lady_beatrice",
+          "display_text": "\"Edmund meant to place these tolls beneath temple chronicle. His murder broke Lord Cedric's grip on his own captain. Help us seat Ash Order law here, and no more blood spills on this bridge.\""
+        },
+        {
+          "speaker": "brother_martin",
+          "display_text": "\"A garrison that cannot catch its own killer forfeits the pass under old charter. Cedric steps down without a drawn blade, and House Ashford withdraws its spears from the far ridge.\""
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "beatrice_impressed": true
+            }
+          },
+          "display_text": "Brother Martin slides an unsealed parchment ribbon closer to your cuff, ready to carry your witness mark before the elders if you choose peace."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Law removes Cedric cleanly, yet a man stripped of his gate still owns a broken sword.\""
+        },
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Bloodless on parchment, maybe. Still, Corvin under the well offers louder answers if you dislike monks.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_beatrice_pledge_pact",
+          "label": "Tell her you will consider the temple charter when the hour comes to decide.",
+          "effects": {
+            "set_flags": {
+              "beatrice_pact_offered": true
+            },
+            "rep_delta": {
+              "ash_order": 5
+            },
+            "next": "elena_confession_01"
+          }
+        },
+        {
+          "id": "c_beatrice_demand_rowan_trial",
+          "label": "Insist that any charter must still bring Captain Rowan to open judgment under law.",
+          "check": {
+            "skill": "etiquette",
+            "dc": 13,
+            "bonus_flag": "beatrice_has_proof"
+          },
+          "on_success": {
+            "set_flags": {
+              "beatrice_pact_offered": true,
+              "beatrice_backs_trial": true
+            },
+            "honor_delta": 10,
+            "rep_delta": {
+              "ash_order": 10
+            },
+            "approval_delta": {
+              "elena": 10
+            },
+            "xp": 60,
+            "next": "elena_confession_01"
+          },
+          "on_fail": {
+            "set_flags": {
+              "beatrice_pact_offered": true
+            },
+            "next": "elena_confession_01"
+          }
+        },
+        {
+          "id": "c_beatrice_cold_neutral",
+          "label": "Refuse to promise Cedric's seat away yet and step back to weigh the facts.",
+          "effects": {
+            "set_flags": {
+              "beatrice_pact_offered": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "house_halden": 5,
+              "ash_order": -5
+            },
+            "next": "elena_confession_01"
+          }
+        },
+        {
+          "id": "c_beatrice_check_vault",
+          "label": "Note her terms, then leave the cloister to hear what the Black Lanterns know below.",
+          "effects": {
+            "set_flags": {
+              "beatrice_pact_offered": true
+            },
+            "next": "lantern_vault_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lantern_vault_01",
+      "location": "Drainage Vaults",
+      "background": "cistern_postern",
+      "on_enter": {
+        "set_flags": {
+          "met_corvin": true
+        }
+      },
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Steep iron steps sink beneath the courtyard well into a vaulted culvert. Warm pitch fumes hang under low brick arches. Six iron-banded powder casks sit dry on timber pallets, still bearing Salt & Iron wax seals."
+        },
+        {
+          "speaker": "narrator",
+          "display_text": "A wiry man crouches beside an unlit horn lantern, whetting a darkened dagger across a flat stone. Three oathless blades watch silently from the shadow of the drainage grate."
+        },
+        {
+          "speaker": "lantern_broker",
+          "display_text": "\"Name is Corvin. Take one wrong step near those casks and we all learn how fast frost turns to fire. Speak your business before I blow the lamp shut.\""
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "ledger_for_lanterns": true
+            }
+          },
+          "display_text": "A flat crease lifts the corner of Corvin's mouth as he eyes the stiff leather edge of the warehouse ledger resting inside your coat."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "played_along_lanterns": true
+            }
+          },
+          "display_text": "One of the oathless scouts shifts his dagger grip higher. Word of what you nodded at inside Lord Cedric's great hall has already dropped through the iron well grates."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "met_beatrice": true
+            }
+          },
+          "display_text": "Corvin flicks a cold glance toward the ceiling stones above, as though smelling the cedar smoke drifting down from the Ash Order cloister."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Dry powder stolen under Bale's own seal. Nobody else smuggles that cleanly inside a locked keep.\""
+        },
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"Oathless steel buys silence, never honor. Keep your back off the damp wall.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_vault_show_ledger",
+          "label": "Show Corvin the ledger tying Captain Rowan's payouts directly to the guild casks.",
+          "conditions": {
+            "has_item": "powder_ledger"
+          },
+          "locked_hint": "Requires the missing powder ledger.",
+          "effects": {
+            "set_flags": {
+              "corvin_has_proof": true
+            },
+            "rep_delta": {
+              "black_lanterns": 10,
+              "salt_iron_guild": -5
+            },
+            "approval_delta": {
+              "tobias": 5
+            },
+            "xp": 60,
+            "next": "corvin_offer_01"
+          }
+        },
+        {
+          "id": "c_vault_boast_blackmail",
+          "label": "Tell Corvin that Bale already bought your silence with silver and fear.",
+          "conditions": {
+            "flags": {
+              "guild_blackmailed": true
+            }
+          },
+          "locked_hint": "Requires having blackmailed Thomas Bale.",
+          "effects": {
+            "set_flags": {
+              "corvin_impressed": true
+            },
+            "honor_delta": -5,
+            "rep_delta": {
+              "black_lanterns": 10
+            },
+            "approval_delta": {
+              "tobias": 10
+            },
+            "xp": 60,
+            "next": "corvin_offer_01"
+          }
+        },
+        {
+          "id": "c_vault_use_password",
+          "label": "Speak the wounded courier's salt-and-ash word to prove you walk unseen.",
+          "conditions": {
+            "flags": {
+              "has_postern_password": true
+            }
+          },
+          "locked_hint": "Requires the postern password from the wounded courier.",
+          "effects": {
+            "set_flags": {
+              "corvin_impressed": true
+            },
+            "rep_delta": {
+              "black_lanterns": 10
+            },
+            "xp": 60,
+            "next": "corvin_offer_01"
+          }
+        },
+        {
+          "id": "c_vault_read_casks",
+          "label": "Inspect the broken wax seals on the six powder casks before naming your purpose.",
+          "check": {
+            "skill": "perception",
+            "dc": 13,
+            "bonus_flag": "spotted_guild_lock"
+          },
+          "on_success": {
+            "set_flags": {
+              "corvin_impressed": true
+            },
+            "xp": 60,
+            "next": "corvin_offer_01"
+          },
+          "on_fail": {
+            "next": "corvin_offer_01"
+          }
+        },
+        {
+          "id": "c_vault_hear_offer",
+          "label": "Stay still by the stone arch and ask why Black Lanterns were blamed for Edmund's death.",
+          "effects": {
+            "next": "corvin_offer_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "corvin_offer_01",
+      "location": "Drainage Vaults",
+      "background": "cistern_postern",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Corvin slides the dagger cleanly back into its scabbard and taps the nearest cask with one blackened fingernail. Fine grey dust clings to the lid."
+        },
+        {
+          "speaker": "lantern_broker",
+          "display_text": "\"We run salt and knives, never dead lords. Rowan sliced Edmund on those stairs to keep guild powder moving, then pinned the mess on us and bolted our road shut.\""
+        },
+        {
+          "speaker": "lantern_broker",
+          "display_text": "\"Tonight we take back the bridge in dark and smoke. Bring fire to the gate watch, and the oathless clear the pass while you slip into the storm.\""
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "corvin_has_proof": true
+            }
+          },
+          "display_text": "He nods once toward the missing ledger tucked in your coat. Knowing Rowan paid his own hands gives Corvin every reason to back your strike before dawn."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "corvin_impressed": true
+            }
+          },
+          "display_text": "One of the oathless scouts rolls a sealed clay smoke sphere across the damp stone, stopping it cleanly against the toe of your boot."
+        }
+      ],
+      "banter": [
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Cleanest trade in this castle. Smoke on the bridge, no lords left counting coins at dawn.\""
+        },
+        {
+          "companion": "elena",
+          "conditions": {
+            "in_party": "elena"
+          },
+          "display_text": "\"If we break the watch by dark, half the dead will never know who struck them.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_corvin_accept_supplies",
+          "label": "Take the spare smoke sphere for the bridge without swearing your oath yet.",
+          "effects": {
+            "set_flags": {
+              "corvin_deal_offered": true,
+              "has_sabotage_smoke": true
+            },
+            "give_items": [
+              "smoke_bomb"
+            ],
+            "honor_delta": -5,
+            "rep_delta": {
+              "black_lanterns": 5
+            },
+            "approval_delta": {
+              "tobias": 5,
+              "elena": -5
+            },
+            "next": "elena_confession_01"
+          }
+        },
+        {
+          "id": "c_corvin_listen_coldly",
+          "label": "Refuse his gear for now and leave the drainage vaults with your hands clean.",
+          "effects": {
+            "set_flags": {
+              "corvin_deal_offered": true
+            },
+            "honor_delta": 5,
+            "rep_delta": {
+              "black_lanterns": -5
+            },
+            "approval_delta": {
+              "elena": 5
+            },
+            "next": "elena_confession_01"
+          }
+        },
+        {
+          "id": "c_corvin_press_lantern_loyalty",
+          "label": "Warn Corvin that if he sells you short on the bridge, you will turn his vaults over to the keep.",
+          "check": {
+            "skill": "intimidation",
+            "dc": 13,
+            "bonus_flag": "corvin_has_proof"
+          },
+          "on_success": {
+            "set_flags": {
+              "corvin_deal_offered": true,
+              "has_sabotage_smoke": true,
+              "corvin_fears_player": true
+            },
+            "give_items": [
+              "smoke_bomb"
+            ],
+            "rep_delta": {
+              "black_lanterns": 10
+            },
+            "xp": 60,
+            "next": "elena_confession_01"
+          },
+          "on_fail": {
+            "set_flags": {
+              "corvin_deal_offered": true
+            },
+            "rep_delta": {
+              "black_lanterns": -5
+            },
+            "next": "elena_confession_01"
+          }
+        }
+      ]
+    },
+    {
+      "id": "elena_confession_01",
+      "location": "Snowy Parapet Landing",
+      "background": "frost_gate_courtyard",
+      "segments": [
+        {
+          "speaker": "narrator",
+          "display_text": "Snow drapes the quiet parapet stair above the braziers. Below, the watch bells sit wrapped in thick straw against the wind. Elena stops beside the stone ledge, keeping her gaze off the courtyard."
+        },
+        {
+          "speaker": "elena",
+          "display_text": "\"Wait a moment. Before you walk back into that hall or down to the bridge, you need to hear what I withheld from you at the gate.\""
+        },
+        {
+          "speaker": "elena",
+          "display_text": "\"Years back I served under Captain Rowan. He sharpened my guard and pulled me off a burning wall. Three nights ago I saw him leave the tower stair wiping a wet katana.\""
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "elena_confronted_early": true
+            }
+          },
+          "display_text": "Her jaw tightens slightly. She remembers you calling out her hesitation before the bridge watch, and the silence between you feels colder than the parapet stone."
+        },
+        {
+          "speaker": "narrator",
+          "conditions": {
+            "flags": {
+              "found_stair_evidence": true
+            }
+          },
+          "display_text": "The chipped mortar marks and guard lamp oil on the tower stair fit her words cleanly. No smuggler crossed that landing on the night Edmund fell."
+        },
+        {
+          "speaker": "elena",
+          "display_text": "\"I stayed quiet because part of me wanted him innocent. If I speak before Lord Cedric, I condemn the man who taught me to hold steel. Tell me what you expect.\""
+        }
+      ],
+      "banter": [
+        {
+          "companion": "tobias",
+          "conditions": {
+            "in_party": "tobias"
+          },
+          "display_text": "\"Loyalty feels noble right up until it covers a murder. Good thing we have more than one path.\""
+        }
+      ],
+      "choices": [
+        {
+          "id": "c_elena_swear_testimony",
+          "label": "Remind Elena that her oath to the living outweighs loyalty to a broken captain.",
+          "check": {
+            "skill": "persuasion",
+            "dc": 13,
+            "bonus_flag": "found_powder_ledger"
+          },
+          "on_success": {
+            "set_flags": {
+              "elena_will_testify": true
+            },
+            "honor_delta": 10,
+            "approval_delta": {
+              "elena": 10
+            },
+            "xp": 60,
+            "next": "watch_crossroads_01"
+          },
+          "on_fail": {
+            "set_flags": {
+              "elena_reluctant": true
+            },
+            "approval_delta": {
+              "elena": -5
+            },
+            "next": "watch_crossroads_01"
+          }
+        },
+        {
+          "id": "c_elena_keep_secret",
+          "label": "Promise to leave her name out of the accusation and keep her silence safe.",
+          "effects": {
+            "set_flags": {
+              "elena_secret_kept": true
+            },
+            "honor_delta": -5,
+            "approval_delta": {
+              "elena": 10,
+              "tobias": 5
+            },
+            "next": "watch_crossroads_01"
+          }
+        },
+        {
+          "id": "c_elena_force_confession",
+          "label": "Demand she testify beside you or answer for shielding Captain Rowan after the murder.",
+          "check": {
+            "skill": "intimidation",
+            "dc": 13,
+            "bonus_flag": "elena_confronted_early"
+          },
+          "on_success": {
+            "set_flags": {
+              "elena_will_testify": true,
+              "elena_forced_testimony": true
+            },
+            "honor_delta": 5,
+            "approval_delta": {
+              "elena": -15
+            },
+            "xp": 60,
+            "next": "watch_crossroads_01"
+          },
+          "on_fail": {
+            "set_flags": {
+              "elena_reluctant": true,
+              "elena_forced_testimony": true
+            },
+            "approval_delta": {
+              "elena": -20
+            },
+            "next": "watch_crossroads_01"
+          }
+        },
+        {
+          "id": "c_elena_leave_choice_to_her",
+          "label": "Refuse to force her hand and leave the burden of speaking to her own conscience.",
+          "effects": {
+            "set_flags": {
+              "elena_decides_alone": true
+            },
+            "honor_delta": 10,
+            "approval_delta": {
+              "elena": 10
+            },
+            "next": "watch_crossroads_01"
+          }
+        }
+      ]
+    }
+  ]
+}

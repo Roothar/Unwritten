@@ -1,0 +1,42 @@
+{
+  "name": "The Frozen Marches",
+  "summary": "Two clans watch each other across a single mountain bridge while a blizzard seals the pass.",
+  "tone": [
+    "restrained",
+    "tense",
+    "melancholic"
+  ],
+  "factions": [
+    {
+      "id": "house_halden",
+      "name": "House Halden",
+      "description": "The ruling clan of the pass. Tradition and steel."
+    },
+    {
+      "id": "ash_order",
+      "name": "The Ash Order",
+      "description": "Monks, arbiters of law and chroniclers."
+    },
+    {
+      "id": "black_lanterns",
+      "name": "Black Lanterns",
+      "description": "Spies, sellswords and oathless blades."
+    },
+    {
+      "id": "salt_iron_guild",
+      "name": "Salt & Iron Guild",
+      "description": "Merchants who control salt, powder and firearms."
+    }
+  ],
+  "facts": [
+    "Lord Cedric Halden's brother, Edmund, was murdered three nights ago inside Frost Gate.",
+    "Captain Rowan killed Edmund on night watch with a katana and staged a Black Lanterns raid.",
+    "The Salt & Iron Guild paid Captain Rowan in silver and off-book powder shipments because Edmund planned to hand pass tolls to the Ash Order.",
+    "Elena once served under Captain Rowan and saw him near the tower stairs on the night of the murder.",
+    "Frost Gate sits on the only open mountain bridge between House Halden and House Ashford's lands."
+  ],
+  "pronunciation_overrides": {
+    "Halden": "Hall-den",
+    "Rowan": "Roh-un"
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "encounters": [
+    {
+      "id": "enc_warehouse_skirmish",
+      "mode": "battle",
+      "width": 8,
+      "height": 8,
+      "background": "guild_warehouse",
+      "intro": "A slow-match flares red behind the salt casks. Steel leaves wood as the warehouse doors slam shut.",
+      "victory": "Powder smoke drifts toward the rafters. Bale's men drop their spears and crawl away from the counting-house door.",
+      "defeat": "A spear butt drives the breath from your ribs. Hands drag you backward into the falling snow.",
+      "terrain": [
+        {
+          "x": 2,
+          "y": 2,
+          "type": "half_cover"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "type": "half_cover"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "full_cover"
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "half_cover"
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "type": "half_cover"
+        },
+        {
+          "x": 6,
+          "y": 5,
+          "type": "half_cover"
+        }
+      ],
+      "player_spawn": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 0,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 4
+        }
+      ],
+      "enemies": [
+        {
+          "enemy": "guild_enforcer",
+          "x": 7,
+          "y": 3
+        },
+        {
+          "enemy": "guild_watchman",
+          "x": 5,
+          "y": 2
+        },
+        {
+          "enemy": "guild_watchman",
+          "x": 5,
+          "y": 5
+        }
+      ],
+      "rewards": {
+        "xp": 60
+      }
+    },
+    {
+      "id": "enc_rowan_duel",
+      "mode": "duel",
+      "width": 6,
+      "height": 4,
+      "background": "frost_gate_bridge",
+      "intro": "The watch steps back behind the iron braziers. Only sleet and bare steel remain between you and Captain Rowan.",
+      "victory": "Rowan drops to one knee in the ash-strewn snow, lowering his katana before his silent garrison.",
+      "defeat": "Your guard slips on the glazed stone. Iron rings against your ribs as cold silence closes over the bridge.",
+      "player_spawn": [
+        {
+          "x": 1,
+          "y": 2
+        }
+      ],
+      "enemies": [
+        {
+          "enemy": "rowan_duelist",
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "rewards": {
+        "xp": 120,
+        "items": [
+          "rowan_signet"
+        ]
+      }
+    },
+    {
+      "id": "enc_marek_duel",
+      "mode": "duel",
+      "width": 6,
+      "height": 4,
+      "background": "frost_gate_bridge",
+      "intro": "Sergeant Marek slams the butt of his spear into the ice and waits between you and his captain.",
+      "victory": "Marek staggers backward against the stone rail, lowering his cracked shaft as Rowan loses his last shield.",
+      "defeat": "The veteran's shaft sweeps your legs cleanly out from under you, slamming your shoulder hard into the packed snow.",
+      "player_spawn": [
+        {
+          "x": 1,
+          "y": 1
+        }
+      ],
+      "enemies": [
+        {
+          "enemy": "rowan_champion",
+          "x": 4,
+          "y": 2
+        }
+      ],
+      "rewards": {
+        "xp": 120,
+        "items": [
+          "rowan_signet"
+        ]
+      }
+    },
+    {
+      "id": "enc_bridge_night",
+      "mode": "battle",
+      "width": 10,
+      "height": 8,
+      "background": "frost_gate_bridge",
+      "intro": "Braziers spit red across blowing snow. Shouts break out along the parapet as Corvin's blades surge forward into the smoke.",
+      "victory": "The bridge crossbar crashes free. Snow already drifts over the dropped spears while the dark road opens south.",
+      "defeat": "Watch spears pin you back toward the parapet rail as smoke clears around the fallen lanterns.",
+      "terrain": [
+        {
+          "x": 3,
+          "y": 2,
+          "type": "smoke"
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "type": "smoke"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "half_cover"
+        },
+        {
+          "x": 5,
+          "y": 4,
+          "type": "full_cover"
+        },
+        {
+          "x": 6,
+          "y": 2,
+          "type": "smoke"
+        },
+        {
+          "x": 6,
+          "y": 5,
+          "type": "half_cover"
+        },
+        {
+          "x": 7,
+          "y": 3,
+          "type": "half_cover"
+        }
+      ],
+      "player_spawn": [
+        {
+          "x": 0,
+          "y": 3
+        },
+        {
+          "x": 0,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 5
+        }
+      ],
+      "enemies": [
+        {
+          "enemy": "rowan_champion",
+          "x": 8,
+          "y": 3
+        },
+        {
+          "enemy": "bridge_guard",
+          "x": 7,
+          "y": 1
+        },
+        {
+          "enemy": "bridge_guard",
+          "x": 7,
+          "y": 6
+        },
+        {
+          "enemy": "gate_marksman",
+          "x": 9,
+          "y": 4
+        }
+      ],
+      "rewards": {
+        "xp": 120
+      }
+    }
+  ]
+}

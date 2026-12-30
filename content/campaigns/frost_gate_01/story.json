@@ -1,0 +1,268 @@
+{
+  "start_scene": "arrival_01",
+  "player": {
+    "silver": 40,
+    "items": [
+      "council_letter",
+      "healing_poultice",
+      "smoke_bomb"
+    ],
+    "companions": [
+      "elena"
+    ]
+  },
+  "flags": {
+    "bg_envoy": {
+      "type": "bool"
+    },
+    "bg_ronin": {
+      "type": "bool"
+    },
+    "spotted_shrine_tracks": {
+      "type": "bool"
+    },
+    "bought_watch_tip": {
+      "type": "bool"
+    },
+    "elena_uneasy": {
+      "type": "bool"
+    },
+    "gate_suspicious": {
+      "type": "bool"
+    },
+    "gate_passed_honorable": {
+      "type": "bool"
+    },
+    "gate_bribed": {
+      "type": "bool"
+    },
+    "gate_passed_leverage": {
+      "type": "bool"
+    },
+    "gate_slipped_smoke": {
+      "type": "bool"
+    },
+    "noticed_rowan_lie": {
+      "type": "bool"
+    },
+    "rowan_alerted": {
+      "type": "bool"
+    },
+    "elena_confronted_early": {
+      "type": "bool"
+    },
+    "surrendered_at_gate": {
+      "type": "bool"
+    },
+    "martin_briefed": {
+      "type": "bool"
+    },
+    "courier_saved": {
+      "type": "bool"
+    },
+    "courier_faded": {
+      "type": "bool"
+    },
+    "courier_robbed": {
+      "type": "bool"
+    },
+    "courier_gave_seal": {
+      "type": "bool"
+    },
+    "has_postern_password": {
+      "type": "bool"
+    },
+    "entered_via_postern": {
+      "type": "bool"
+    },
+    "postern_alarm_near": {
+      "type": "bool"
+    },
+    "escaped_cell": {
+      "type": "bool"
+    },
+    "cell_released_by_martin": {
+      "type": "bool"
+    },
+    "spotted_guild_lock": {
+      "type": "bool"
+    },
+    "cedric_audience_done": {
+      "type": "bool"
+    },
+    "cedric_doubts_watch": {
+      "type": "bool"
+    },
+    "cedric_writ_warehouse": {
+      "type": "bool"
+    },
+    "played_along_lanterns": {
+      "type": "bool"
+    },
+    "found_stair_evidence": {
+      "type": "bool"
+    },
+    "guild_cooperative": {
+      "type": "bool"
+    },
+    "guild_stealthed": {
+      "type": "bool"
+    },
+    "guild_bribed": {
+      "type": "bool"
+    },
+    "guild_intimidated": {
+      "type": "bool"
+    },
+    "promised_bale_silence": {
+      "type": "bool"
+    },
+    "bale_suspicious": {
+      "type": "bool"
+    },
+    "left_warehouse_empty": {
+      "type": "bool"
+    },
+    "guild_fought": {
+      "type": "bool"
+    },
+    "found_powder_ledger": {
+      "type": "bool"
+    },
+    "ledger_for_law": {
+      "type": "bool"
+    },
+    "ledger_for_lanterns": {
+      "type": "bool"
+    },
+    "guild_blackmailed": {
+      "type": "bool"
+    },
+    "warehouse_defeated": {
+      "type": "bool"
+    },
+    "met_beatrice": {
+      "type": "bool"
+    },
+    "beatrice_has_proof": {
+      "type": "bool"
+    },
+    "beatrice_impressed": {
+      "type": "bool"
+    },
+    "beatrice_pact_offered": {
+      "type": "bool"
+    },
+    "beatrice_backs_trial": {
+      "type": "bool"
+    },
+    "met_corvin": {
+      "type": "bool"
+    },
+    "corvin_has_proof": {
+      "type": "bool"
+    },
+    "corvin_impressed": {
+      "type": "bool"
+    },
+    "corvin_deal_offered": {
+      "type": "bool"
+    },
+    "has_sabotage_smoke": {
+      "type": "bool"
+    },
+    "corvin_fears_player": {
+      "type": "bool"
+    },
+    "elena_will_testify": {
+      "type": "bool"
+    },
+    "elena_reluctant": {
+      "type": "bool"
+    },
+    "elena_secret_kept": {
+      "type": "bool"
+    },
+    "elena_forced_testimony": {
+      "type": "bool"
+    },
+    "elena_decides_alone": {
+      "type": "bool"
+    },
+    "chose_honor": {
+      "type": "bool"
+    },
+    "chose_diplomacy": {
+      "type": "bool"
+    },
+    "chose_shadow": {
+      "type": "bool"
+    },
+    "cedric_convinced": {
+      "type": "bool"
+    },
+    "elena_spoke_publicly": {
+      "type": "bool"
+    },
+    "dueled_champion": {
+      "type": "bool"
+    },
+    "dueled_rowan": {
+      "type": "bool"
+    },
+    "charter_airtight": {
+      "type": "bool"
+    },
+    "cedric_steps_gracefully": {
+      "type": "bool"
+    },
+    "bridge_bypass_ready": {
+      "type": "bool"
+    },
+    "bridge_smoke_primed": {
+      "type": "bool"
+    },
+    "guild_distraction": {
+      "type": "bool"
+    },
+    "shadow_direct_strike": {
+      "type": "bool"
+    },
+    "bridge_sabotaged_quiet": {
+      "type": "bool"
+    },
+    "shadow_used_cover": {
+      "type": "bool"
+    },
+    "honor_won_duel": {
+      "type": "bool"
+    },
+    "honor_lost_duel": {
+      "type": "bool"
+    },
+    "honor_fled_duel": {
+      "type": "bool"
+    },
+    "rowan_arrested": {
+      "type": "bool"
+    },
+    "rowan_executed": {
+      "type": "bool"
+    },
+    "main_frost_gate_holder": {
+      "type": "enum",
+      "values": [
+        "cedric",
+        "beatrice",
+        "lanterns"
+      ]
+    }
+  },
+  "acts": [
+    {
+      "id": "act_0",
+      "title": "The Frost Gate",
+      "summary": "Cross the pass and decide who answers for the murder."
+    }
+  ]
+}
