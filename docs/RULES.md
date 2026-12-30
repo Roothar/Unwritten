@@ -200,24 +200,29 @@ Wszystkie atrybuty wrogów wynoszą 5. Siłę daje ranga, a styl archetyp.
 
 | Ranga | HP | Poise | Pancerz | Umiejętność broni |
 |---|---|---|---|---|
-| `minion` | 16 | 10 | 0 | 0 |
-| `soldier` | 24 | 13 | 1 | 1 |
-| `elite` | 32 | 15 | 2 | 2 |
-| `boss` | 44 | 18 | 2 | 3 |
+| `minion` | 14 | 10 | 0 | 0 |
+| `soldier` | 20 | 12 | 0 | 0 |
+| `elite` | 28 | 14 | 1 | 1 |
+| `boss` | 40 | 17 | 2 | 2 |
 
 AI sprawdza reguły od góry i wykonuje pierwszą możliwą, aż skończą się AP. Remisy: bliższy cel, niższe HP, potem ID.
 
 - **`swordsman` (katana):** 1) cel Staggered w zasięgu: High Stance i Heavy. 2) HP poniżej 40%: Guard Stance. 3) cel w zasięgu: Quick Strike. 4) idź na pole flankujące, a jeśli go nie ma, do najbliższego wroga.
-- **`spearman` (spear):** 1) Guard Stance. 2) cel w linii na 2 polach: Quick Strike. 3) wróg na sąsiednim polu: cofnij się o 1. 4) zajmij najwęższe przejście między sobą a wrogiem. 5) Brace.
-- **`marksman` (musket lub longbow):** 1) wróg bliżej niż 3 pola: odejdź. 2) broń pusta i brak wroga w promieniu 3: Reload. 3) stań na `half_cover` z linią strzału. 4) strzelaj w cel z najwyższą szansą trafienia.
-- **`shinobi` (dagger):** 1) brak ukrycia i ma bombę: Smoke Bomb. 2) wybierz wrogiego strzelca, a jeśli go nie ma, cel z najmniejszym pancerzem. 3) dojdź na flankę. 4) Quick Strike i odskok we Flow.
+- **`spearman` (spear):** 1) Guard Stance. 2) cel w linii na 2 polach: Quick Strike. 3) wróg na sąsiednim polu: cofnij się o 1 (raz na turę, tylko tam, skąd dalej sięga), inaczej Quick Strike. 4) idź na pole, z którego włócznia sięga celu, najlepiej z 2 pól i w najwęższym miejscu. 5) Brace.
+- **`marksman` (musket lub longbow):** 1) wróg bliżej niż 3 pola: odejdź, ale tak, by zostało AP na strzał. 2) broń pusta i brak wroga w promieniu 3: Reload. 3) stań na `half_cover` z linią strzału. 4) strzelaj w cel z najwyższą szansą trafienia.
+- **`shinobi` (dagger):** wybierz wrogiego strzelca, a jeśli go nie ma, cel z najmniejszym pancerzem, dojdź na flankę, Quick Strike. Bomba dymna dojdzie razem z przedmiotami w Etapie 3.
+
+Broniący się używa reakcji na kontratak automatycznie, tak samo po obu stronach.
 
 ## 10. Sprawdzenie liczb
 
-Prosta symulacja (kilka tysięcy walk na wariant, bez siatki, ruchu, flanki i przedmiotów) pokazała:
+`python -m tests.sim` rozgrywa starcia z paczki na prawdziwym silniku. Bohaterami steruje prosta polityka (dobij najsłabszego w zasięgu, inaczej ruch jak `swordsman`), bez leczenia, zmiany postaw i gry osłonami, więc człowiek wygrywa częściej. Postać 1. poziomu, 400 walk na starcie:
 
-- Pierwotny Guard (+20% obrony i darmowy kontratak bez kosztu) wygrywał ok. 85% walk z High. Dlatego Guard obniża własne obrażenia o 25%, a High daje +40% zamiast +25%. Po zmianie każda para taktyk mieści się w 39–64%.
-- Pojedynek postaci 1. poziomu trwa średnio 3–4 rundy. Szansa wygranej: soldier ok. 93%, elite ok. 75%, boss ok. 45%.
-- Trójka bohaterów wygrywa z 3 soldierami ok. 99% walk, a z elite, 2 soldierami i strzelcem ok. 65%.
+| Starcie | Wrogowie | Wygrane |
+|---|---|---|
+| pojedynek z Rowanem | elite swordsman | ok. 85% |
+| pojedynek z Marekiem | elite spearman | ok. 85% |
+| magazyn | elite muszkieter, 2 soldier spearman | ok. 55% |
+| most nocą | elite i 2 soldier spearman, łucznik | ok. 35% |
 
-Wniosek dla starć w Prologu: łatwe to 3 soldierów, trudne to elite, 2 soldierów i strzelec. Wyniki trzeba powtórzyć na prawdziwym silniku w Etapie 2, bo teren i ruch je zmienią.
+Przy pierwszych wartościach rang (soldier 24 HP i pancerz 1, elite 32 HP i pancerz 2) te same starcia dawały 67%, 67%, 34% i 14%, dlatego rangi są słabsze. Włócznicy w Guard z zasięgiem 2 są dużo groźniejsi niż w symulacji bez siatki. Progi dalej stroimy na podstawie gry.

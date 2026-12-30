@@ -11,6 +11,8 @@ BUNDLED_PACKS = Path(__file__).resolve().parent.parent / "content" / "campaigns"
 class Settings:
     data_dir: Path
     bundled_packs: Path = BUNDLED_PACKS
+    tts_model_dir: Path = Path("models")
+    audio_format: str = "ogg"
 
     @property
     def db_path(self) -> Path:
@@ -22,4 +24,8 @@ class Settings:
 
 
 def load_settings() -> Settings:
-    return Settings(data_dir=Path(os.environ.get("DATA_DIR") or "data"))
+    return Settings(
+        data_dir=Path(os.environ.get("DATA_DIR") or "data"),
+        tts_model_dir=Path(os.environ.get("TTS_MODEL_DIR") or "models"),
+        audio_format=os.environ.get("AUDIO_FORMAT") or "ogg",
+    )

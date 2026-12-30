@@ -31,3 +31,40 @@ DUEL_FLEE_HONOR = -25
 
 XP_PER_LEVEL = 100  # going up from level L costs XP_PER_LEVEL * L
 MAX_LEVEL = 10
+
+# --- combat (docs/RULES.md sections 5-9) ---
+
+AP_PER_TURN = 4
+AP_CARRY = 1
+AP_COST = {"quick": 2, "heavy": 3, "shot": 2, "reload": 2, "stance": 1, "item": 1, "brace": 1}
+STAGGER_AP_PENALTY = 2
+STEADIED_TURNS = 2
+BRACE_POISE = 5
+BRACE_DEFENSE = 10
+PARRY_POISE = 2
+FLANK_POISE = 2
+SMOKE_ROUNDS = 2
+HEAL_AMOUNT = 10
+AFTER_BATTLE_HP_PERCENT = 50
+
+# min damage, max damage, poise, to-hit, range
+WEAPONS = {
+    "katana": (6, 9, 3, 0, 1),
+    "dagger": (4, 6, 2, 10, 1),
+    "spear": (5, 8, 3, 0, 2),
+    "longbow": (5, 8, 1, 0, 8),
+    "musket": (9, 14, 5, 0, 6),
+}
+RANGED_WEAPONS = ("longbow", "musket")
+RELOAD_WEAPONS = ("musket",)
+
+# damage reduction, poise bonus, AP for the first tile
+ARMOR = {"cloth": (0, 0, 1), "leather": (1, 1, 1), "lamellar": (2, 2, 1), "heavy_plate": (4, 4, 2)}
+
+# HP, poise, armour, weapon skill
+RANKS = {"minion": (14, 10, 0, 0), "soldier": (20, 12, 0, 0), "elite": (28, 14, 1, 1), "boss": (40, 17, 2, 2)}
+
+# The player has no equipment screen yet, so these are what an empty slot holds.
+DEFAULT_WEAPON = "katana"
+DEFAULT_BOW = "longbow"
+DEFAULT_ARMOR = "leather"

@@ -1,8 +1,5 @@
-"""Playing a pack: a JSON-serialisable state and the actions that change it.
-
-Battles are not simulated yet: a fight waits until the player reports its result.
-"""
-from app.engine import presets, rng, schemas
+"""Playing a pack: a JSON-serialisable state and the actions that change it."""
+from app.engine import battles, combat_engine, presets, rng, schemas
 from app.engine.packs import Pack
 
 EPILOGUE = "@epilogue"
@@ -48,6 +45,8 @@ def new_game(pack: Pack, seed: int, name: str, attributes: dict[str, int], skill
         "approval": {},
         "used": [],
         "combat": None,
+        "hp": {},
+        "attempts": {},
         "last": [],
     }
     _enter(pack, state, story.start_scene, seed)
@@ -125,6 +124,8 @@ def _enter(pack: Pack, state: dict, target: str, seed: int) -> None:
     if target == EPILOGUE:
         return
     scene = pack.scenes[target]
+    if scene.rest:
+        state["hp"] = {}
     visits = state["visits"].get(target, 0) + 1
     state["visits"][target] = visits
     if visits == 1 and scene.on_enter:
@@ -218,6 +219,7 @@ def choose(pack: Pack, state: dict, seed: int, choice_id: str) -> None:
             "lose": outcome.on_combat_lose,
             "flee": outcome.on_combat_flee,
         }
+        battles.start(pack, state, seed)
     else:
         _enter(pack, state, outcome.next, seed)
 
@@ -242,7 +244,56 @@ def resolve_combat(pack: Pack, state: dict, seed: int, result: str) -> None:
     _enter(pack, state, combat[result], seed)
 
 
+def fight(pack: Pack, state: dict, seed: int, kind: str, **options) -> None:
+    """One action in the running battle; ends it when one side is down."""
+    if not state["combat"]:
+        raise ActionError("There is no fight now.")
+    if kind == "flee":
+        resolve_combat(pack, state, seed, "flee")
+        return
+    battles.start(pack, state, seed)
+    # The enemies can win before the player's first turn; then any action just closes the fight.
+    if not state["combat"]["battle"]["over"]:
+        try:
+            battles.act(pack, state, seed, kind, **options)
+        except combat_engine.ActionError as error:
+            raise ActionError(str(error)) from error
+    state["turn"] += 1
+    battle = state["combat"]["battle"]
+    state["last"] = []
+    if battle["over"]:
+        closing = [{"type": "text", "text": line, "read": False} for line in battle["log"][-3:]]
+        battles.keep_wounds(state)
+        resolve_combat(pack, state, seed, battle["over"])
+        state["last"] = closing + state["last"]
+
+
 # --- what the player sees ---
+
+def _segments(pack: Pack, state: dict) -> list[tuple[str, str, str]]:
+    """Speaker id, screen text and narrator text of every line of the current scene."""
+    scene = pack.scenes[state["scene"]]
+    lines = [(s.speaker, s) for s in scene.segments if met(state, s.conditions)]
+    lines += [(b.companion, b) for b in scene.banter
+              if b.companion in state["party"] and met(state, b.conditions)]
+    return [(who, line.display_text, line.tts_text or line.display_text) for who, line in lines]
+
+
+def _slides(pack: Pack, state: dict) -> list[schemas.Variant]:
+    return [next(v for v in slide.variants if met(state, v.conditions)) for slide in pack.epilogues.slides]
+
+
+def narration(pack: Pack, state: dict) -> list[str]:
+    """What the narrator reads for this state, in the order it is shown."""
+    lines = [entry["text"] for entry in state["last"] if entry["type"] == "text" and entry.get("read", True)]
+    if state["combat"]:
+        lines.append(pack.encounters[state["combat"]["encounter"]].intro)
+    elif state["scene"] == EPILOGUE:
+        lines += [v.tts_text or v.display_text for v in _slides(pack, state)]
+    else:
+        lines += [spoken for _, _, spoken in _segments(pack, state)]
+    return lines
+
 
 def view(pack: Pack, state: dict) -> dict:
     speakers = {c.id: c.name for c in [*pack.entities.npcs, *pack.entities.companions]}
@@ -273,28 +324,20 @@ def view(pack: Pack, state: dict) -> dict:
     }
     if state["combat"]:
         encounter = pack.encounters[state["combat"]["encounter"]]
-        names = {enemy.id: enemy.name for enemy in pack.entities.enemies}
         result["location"] = "Duel" if encounter.mode == "duel" else "Battle"
         result["combat"] = {
             "intro": encounter.intro,
-            "enemies": [names[spawn.enemy] for spawn in encounter.enemies],
-            "results": [r for r in COMBAT_RESULTS if state["combat"][r]],
+            "can_flee": bool(state["combat"]["flee"]),
+            **battles.view(pack, state),
         }
     elif state["scene"] == EPILOGUE:
         result["location"] = "Epilogue"
-        result["epilogue"] = [
-            next(v.display_text for v in slide.variants if met(state, v.conditions))
-            for slide in pack.epilogues.slides
-        ]
+        result["epilogue"] = [variant.display_text for variant in _slides(pack, state)]
     else:
         scene = pack.scenes[state["scene"]]
         result["location"] = scene.location
         result["segments"] = [
-            {"speaker": speakers[s.speaker], "text": s.display_text}
-            for s in scene.segments if met(state, s.conditions)
-        ] + [
-            {"speaker": speakers[b.companion], "text": b.display_text}
-            for b in scene.banter if b.companion in state["party"] and met(state, b.conditions)
+            {"speaker": speakers[who], "text": text} for who, text, _ in _segments(pack, state)
         ]
         for choice, open_ in _choices(pack, state):
             entry = {"id": choice.id, "label": choice.label, "available": open_}
@@ -307,4 +350,5 @@ def view(pack: Pack, state: dict) -> dict:
                 entry["cost"] = [f"{choice.cost.silver} silver"] if choice.cost.silver else []
                 entry["cost"] += [items[i] for i in choice.cost.items]
             result["choices"].append(entry)
+    result["narration"] = len(narration(pack, state))
     return result

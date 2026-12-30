@@ -3,12 +3,14 @@ import logging
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from app import __version__
 from app.config import Settings
-from app.engine import game, rng, state_manager
+from app.engine import battles, game, rng, state_manager
 from app.engine.packs import Pack, load_pack
+from app.services.tts_service import Narrator, Unavailable, spoken_text
 
 log = logging.getLogger(__name__)
 
@@ -27,7 +29,11 @@ class Choose(BaseModel):
 
 class Combat(BaseModel):
     turn: int
-    result: str
+    type: str
+    target: str | None = None
+    x: int | None = None
+    y: int | None = None
+    stance: str | None = None
 
 
 def _version_key(pack: Pack) -> tuple[int, ...]:
@@ -55,6 +61,7 @@ def find_packs(settings: Settings) -> dict[tuple[str, str], Pack]:
 
 def router(settings: Settings) -> APIRouter:
     api = APIRouter(prefix="/api")
+    narrator = Narrator(settings.tts_model_dir, settings.data_dir / "audio_cache", settings.audio_format)
 
     def answer(save_id: int, pack: Pack, state: dict) -> dict:
         return {"id": save_id, **game.view(pack, state)}
@@ -69,15 +76,17 @@ def router(settings: Settings) -> APIRouter:
         state = save["state"]
         if state["scene"] != game.EPILOGUE and state["scene"] not in pack.scenes:
             raise HTTPException(409, "The campaign changed and this save no longer fits it.")
+        if state["combat"]:
+            battles.start(pack, state, save["rng_seed"])  # saves from before combat existed
         return save, pack
 
-    def act(save_id: int, turn: int, action, value: str) -> dict:
+    def act(save_id: int, turn: int, action, *values, **options) -> dict:
         save, pack = open_save(save_id)
         state = save["state"]
         if state["turn"] != turn:
             raise HTTPException(409, "This page is out of date. Reload it.")
         try:
-            action(pack, state, save["rng_seed"], value)
+            action(pack, state, save["rng_seed"], *values, **options)
         except game.ActionError as error:
             raise HTTPException(400, str(error)) from error
         if not state_manager.update_save(settings.db_path, save_id, turn, state):
@@ -120,12 +129,35 @@ def router(settings: Settings) -> APIRouter:
         save, pack = open_save(save_id)
         return answer(save_id, pack, save["state"])
 
+    @api.get("/games/{save_id}/audio/{line}")
+    def audio(save_id: int, line: int, turn: int) -> FileResponse:
+        """One narrated line of the current state. Only the game's own text can be asked for."""
+        save, pack = open_save(save_id)
+        if save["state"]["turn"] != turn:
+            raise HTTPException(409, "This page is out of date. Reload it.")
+        lines = game.narration(pack, save["state"])
+        if not 0 <= line < len(lines):
+            raise HTTPException(404, "No such line.")
+        role = pack.voices.roles["narrator_main"]
+        text = spoken_text(lines[line], pack.world.pronunciation_overrides)
+        try:
+            path = narrator.speak(pack.id, role.voice_id, role.speed, text)
+        except Unavailable as error:
+            raise HTTPException(503, str(error)) from error
+        return FileResponse(path, media_type=narrator.media_type, headers={"Cache-Control": "no-cache"})
+
+    @api.get("/narrator")
+    def narrator_status() -> dict[str, bool]:
+        return {"available": narrator.available}
+
     @api.post("/games/{save_id}/choose")
     def choose(save_id: int, request: Choose) -> dict:
         return act(save_id, request.turn, game.choose, request.choice_id)
 
     @api.post("/games/{save_id}/combat")
     def combat(save_id: int, request: Combat) -> dict:
-        return act(save_id, request.turn, game.resolve_combat, request.result)
+        tile = None if request.x is None or request.y is None else (request.x, request.y)
+        return act(save_id, request.turn, game.fight, request.type,
+                   target=request.target, tile=tile, stance=request.stance)
 
     return api

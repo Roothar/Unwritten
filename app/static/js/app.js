@@ -5,7 +5,6 @@ const ATTRIBUTES = { MGT: "Might", AGI: "Agility", FOC: "Focus", CUN: "Cunning",
 const SKILLS = ["etiquette", "persuasion", "intimidation", "deception", "perception", "stealth",
   "lore_medicine", "tactics", "bladework", "ranged"];
 const DEFAULTS = { etiquette: 2, persuasion: 2, perception: 2 };
-const RESULTS = { win: "I won the fight", lose: "I lost the fight", flee: "I fled" };
 
 const $ = (id) => document.getElementById(id);
 let current = null;
@@ -65,6 +64,7 @@ function countPoints() {
 }
 
 async function showStart() {
+  Narrator.stop();
   const [packs, saves] = await Promise.all([call("api/packs"), call("api/saves")]);
   $("game").hidden = true;
   $("start").hidden = false;
@@ -93,6 +93,7 @@ async function showStart() {
 }
 
 function draw(view) {
+  const sameFight = current && current.id === view.id && current.combat && view.combat;
   current = view;
   location.hash = view.id;
   $("start").hidden = true;
@@ -112,25 +113,27 @@ function draw(view) {
     node.append(segment.text);
     return node;
   });
-  if (view.combat) {
-    paragraphs.push(element("p", view.combat.intro));
-    paragraphs.push(element("p", `Against: ${view.combat.enemies.join(", ")}`, "muted"));
-    paragraphs.push(element("p", "Tactical combat is not built yet. Choose how the fight ends.", "muted"));
-  }
+  if (view.combat) paragraphs.push(element("p", view.combat.intro));
   paragraphs.push(...view.epilogue.map((text) => element("p", text)));
   $("text").replaceChildren(...paragraphs);
 
-  const buttons = view.combat
-    ? view.combat.results.map((result) => action(RESULTS[result], "combat", { result }))
-    : view.choices.map((choice) => {
-      let label = choice.label;
-      if (choice.skill) label += ` [${words(choice.skill)} ${choice.chance}%]`;
-      if (choice.cost) label += ` [Costs ${choice.cost.join(", ")}]`;
-      if (!choice.available && choice.hint) label += ` (${choice.hint})`;
-      const button = action(label, "choose", { choice_id: choice.id });
-      button.disabled = !choice.available;
-      return button;
-    });
+  if (view.combat) {
+    Combat.draw($("battle"), view.combat, (body) => run(async () => {
+      draw(await call(`api/games/${current.id}/combat`, { turn: current.turn, ...body }));
+    }));
+  } else {
+    $("battle").replaceChildren();
+  }
+
+  const buttons = view.choices.map((choice) => {
+    let label = choice.label;
+    if (choice.skill) label += ` [${words(choice.skill)} ${choice.chance}%]`;
+    if (choice.cost) label += ` [Costs ${choice.cost.join(", ")}]`;
+    if (!choice.available && choice.hint) label += ` (${choice.hint})`;
+    const button = action(label, "choose", { choice_id: choice.id });
+    button.disabled = !choice.available;
+    return button;
+  });
   $("choices").replaceChildren(...buttons);
 
   const s = view.status;
@@ -141,7 +144,11 @@ function draw(view) {
     `Companions: ${s.party.map((c) => `${c.name} (${c.approval})`).join(", ") || "none"}`,
     `Reputation: ${s.reputation.map((r) => `${r.name} ${r.value}`).join(", ") || "none"}`,
   ].map((line) => element("p", line)));
-  window.scrollTo(0, 0);
+  // A fight is introduced once, not after every blow.
+  if (!sameFight) {
+    window.scrollTo(0, 0);
+    Narrator.read(view);
+  }
 }
 
 function action(label, kind, body) {

@@ -1,13 +1,13 @@
 # STATUS
 
-**Teraz:** Prolog „The Frost Gate” da się przejść w wersji tekstowej (testy, wybory, zapis, epilog). Walki nie ma: gracz sam wskazuje wynik. Do sprawdzenia przez Łukasza: uruchomienie na Unraidzie ([README](../README.md)).
-**Następne:** wrażenia z gry i poprawki treści, potem Etap 2 (walka i lektor).
+**Teraz:** Prolog „The Frost Gate” da się przejść z walką na siatce i lektorem (jeden głos, `narrator_main`).
+**Następne:** wrażenia Łukasza z walki i lektora, wybór głosu, strojenie liczb (`docs/RULES.md` §10). Decyzja z planu: czy to jest fajne?
 
 | Etap | Stan |
 |---|---|
 | 0. Szkielet, Docker, schematy | gotowy, czeka na uruchomienie na Unraidzie |
 | 1. Rdzeń tekstowy i walidator | gotowy (bez W102, W202, W203; punkty z awansu nie są jeszcze rozdawane) |
-| 2. Mały grywalny wycinek | następny |
+| 2. Mały grywalny wycinek | gotowy, czeka na próbę na Unraidzie |
 | 3. Pełna walka i audio | czeka |
 | 4. Pełny Prolog i ekran importu | treść Prologu gotowa, import czeka |
 | 5. Campaign Studio | czeka |
@@ -24,10 +24,12 @@
 
 ## Otwarte decyzje
 
-- Głos `narrator_main`: wybór na słuch w Etapie 2 (`docs/PROJECT_PLAN.md` §7).
+- Głos `narrator_main`: teraz `bm_george` z paczki; Łukasz dostał próbki do wyboru.
 
 ## Dziennik
 
 - 2026-12-30: powstały plan, zasady, format paczek i instrukcje dla Gemini.
 - 2026-12-30: Etap 0: FastAPI, SQLite z migracją, `schemas.py`, `rng.py`, walidator struktury, Docker, GitHub Actions.
 - 2026-12-30: paczka `frost_gate_01` od Gemini w repo; walidator grafu; tekstowy silnik i UI; port 8502.
+- 2026-12-30: Etap 2, walka: `combat_engine.py`, `enemy_ai.py`, `battles.py`, plansza na Canvas; rangi wrogów osłabione po symulacji na siatce.
+- 2026-12-30: Etap 2, lektor: `tts_service.py` (Kokoro fp32 w obrazie, cache w `audio_cache`), przycisk „Read aloud”. Pierwsza linia ok. 5 s na 4 rdzeniach.

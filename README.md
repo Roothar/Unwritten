@@ -24,6 +24,8 @@ docker build -t unwritten . &&
 
 Przy aktualizacji stary kontener jest usuwany dopiero po udanym zbudowaniu nowego obrazu. Zapisy zostają w `/mnt/user/appdata/unwritten/saves`.
 
+Obraz ma ok. 1,2 GB, bo zawiera model lektora, więc pierwsza budowa trwa dłużej. Lektora włącza przycisk „Read aloud” w grze. Jeśli tablet nie odtwarza OGG (iPad przed iPadOS 18.4), dodaj do `docker run` opcję `-e AUDIO_FORMAT=mp3`.
+
 Gra jest pod adresem `http://ADRES_SERWERA:8502`. Nie ma logowania, więc nie wystawiaj portu do internetu.
 
 Kampania „The Frost Gate” jest w obrazie, więc od razu można zacząć nową grę. Własne paczki można wgrać (rozpakowane) do `/mnt/user/appdata/unwritten/content/campaigns/`.
@@ -33,6 +35,6 @@ Kampania „The Frost Gate” jest w obrazie, więc od razu można zacząć now�
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload   # lektor działa, gdy w models/ leżą pliki z Dockerfile
 python -m app.tools.validate_pack --partial content/campaigns/frost_gate_01
 ```

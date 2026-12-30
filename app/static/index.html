@@ -10,7 +10,10 @@
   <main>
     <header>
       <h1>Unwritten</h1>
-      <button id="menu" type="button">Menu</button>
+      <div>
+        <button id="voice" type="button" hidden aria-pressed="false">Read aloud</button>
+        <button id="menu" type="button">Menu</button>
+      </div>
     </header>
     <p id="error" role="alert"></p>
 
@@ -33,6 +36,7 @@
       <h2 id="location"></h2>
       <div id="last"></div>
       <div id="text"></div>
+      <div id="battle"></div>
       <div id="choices"></div>
       <details>
         <summary>Character</summary>
@@ -40,6 +44,8 @@
       </details>
     </section>
   </main>
+  <script src="js/narrator.js"></script>
+  <script src="js/combat_canvas.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
