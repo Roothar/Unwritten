@@ -8,11 +8,27 @@ const Narrator = (() => {
   const player = new Audio();
   let on = localStorage.getItem("unwritten.voice") === "on";
   let shown = null;
+  // A floating button, so it is in reach however far the page is scrolled.
+  const pause = document.getElementById("pause");
+  let paused = false;
+
+  function showPause() {
+    pause.hidden = !(on && shown && (paused || !player.paused));
+    pause.textContent = paused ? "▶ Resume" : "❚❚ Pause";
+  }
+
+  for (const name of ["play", "pause", "ended"]) player.addEventListener(name, showPause);
+  pause.addEventListener("click", () => {
+    paused = !paused;
+    if (paused) player.pause();
+    else player.play().catch(() => {});
+    showPause();
+  });
 
   const url = (view, line) => `api/games/${view.id}/audio/${line}?turn=${view.turn}`;
 
   function play(view, line) {
-    if (!on || view !== shown || line >= view.narration) return;
+    if (!on || paused || view !== shown || line >= view.narration) return;
     player.onended = () => play(view, line + 1);
     player.src = url(view, line);
     player.play().catch(() => {});
@@ -27,8 +43,10 @@ const Narrator = (() => {
 
   function stop() {
     shown = null;
+    paused = false;
     player.onended = null;
     player.pause();
+    showPause();
   }
 
   function read(view) {
@@ -46,7 +64,9 @@ const Narrator = (() => {
     on = !on;
     localStorage.setItem("unwritten.voice", on ? "on" : "off");
     show();
+    paused = false;
     player.pause();
+    showPause();
     if (!on) return;
     player.onended = null;
     player.src = SILENCE;
@@ -56,7 +76,7 @@ const Narrator = (() => {
 
   // After a reload the browser needs one tap before it will make a sound.
   document.addEventListener("click", (event) => {
-    if (on && shown && event.target !== toggle && player.paused && !player.ended) play(shown, 0);
+    if (on && shown && !paused && event.target !== toggle && event.target !== pause && player.paused && !player.ended) play(shown, 0);
   }, { once: true });
 
   fetch("api/narrator").then((r) => r.json()).then((status) => { toggle.hidden = !status.available; }).catch(() => {});
