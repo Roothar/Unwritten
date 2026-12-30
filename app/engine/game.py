@@ -1,8 +1,5 @@
-"""Playing a pack: a JSON-serialisable state and the actions that change it.
-
-Battles are not simulated yet: a fight waits until the player reports its result.
-"""
-from app.engine import presets, rng, schemas
+"""Playing a pack: a JSON-serialisable state and the actions that change it."""
+from app.engine import battles, combat_engine, presets, rng, schemas
 from app.engine.packs import Pack
 
 EPILOGUE = "@epilogue"
@@ -48,6 +45,8 @@ def new_game(pack: Pack, seed: int, name: str, attributes: dict[str, int], skill
         "approval": {},
         "used": [],
         "combat": None,
+        "hp": {},
+        "attempts": {},
         "last": [],
     }
     _enter(pack, state, story.start_scene, seed)
@@ -125,6 +124,8 @@ def _enter(pack: Pack, state: dict, target: str, seed: int) -> None:
     if target == EPILOGUE:
         return
     scene = pack.scenes[target]
+    if scene.rest:
+        state["hp"] = {}
     visits = state["visits"].get(target, 0) + 1
     state["visits"][target] = visits
     if visits == 1 and scene.on_enter:
@@ -218,6 +219,7 @@ def choose(pack: Pack, state: dict, seed: int, choice_id: str) -> None:
             "lose": outcome.on_combat_lose,
             "flee": outcome.on_combat_flee,
         }
+        battles.start(pack, state, seed)
     else:
         _enter(pack, state, outcome.next, seed)
 
@@ -240,6 +242,30 @@ def resolve_combat(pack: Pack, state: dict, seed: int, result: str) -> None:
     elif encounter.mode == "duel":
         state["honor"] = _clamp(state["honor"] + presets.DUEL_FLEE_HONOR)
     _enter(pack, state, combat[result], seed)
+
+
+def fight(pack: Pack, state: dict, seed: int, kind: str, **options) -> None:
+    """One action in the running battle; ends it when one side is down."""
+    if not state["combat"]:
+        raise ActionError("There is no fight now.")
+    if kind == "flee":
+        resolve_combat(pack, state, seed, "flee")
+        return
+    battles.start(pack, state, seed)
+    # The enemies can win before the player's first turn; then any action just closes the fight.
+    if not state["combat"]["battle"]["over"]:
+        try:
+            battles.act(pack, state, seed, kind, **options)
+        except combat_engine.ActionError as error:
+            raise ActionError(str(error)) from error
+    state["turn"] += 1
+    battle = state["combat"]["battle"]
+    state["last"] = []
+    if battle["over"]:
+        closing = [{"type": "text", "text": line} for line in battle["log"][-3:]]
+        battles.keep_wounds(state)
+        resolve_combat(pack, state, seed, battle["over"])
+        state["last"] = closing + state["last"]
 
 
 # --- what the player sees ---
@@ -273,12 +299,11 @@ def view(pack: Pack, state: dict) -> dict:
     }
     if state["combat"]:
         encounter = pack.encounters[state["combat"]["encounter"]]
-        names = {enemy.id: enemy.name for enemy in pack.entities.enemies}
         result["location"] = "Duel" if encounter.mode == "duel" else "Battle"
         result["combat"] = {
             "intro": encounter.intro,
-            "enemies": [names[spawn.enemy] for spawn in encounter.enemies],
-            "results": [r for r in COMBAT_RESULTS if state["combat"][r]],
+            "can_flee": bool(state["combat"]["flee"]),
+            **battles.view(pack, state),
         }
     elif state["scene"] == EPILOGUE:
         result["location"] = "Epilogue"

@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 from app import __version__
 from app.config import Settings
-from app.engine import game, rng, state_manager
+from app.engine import battles, game, rng, state_manager
 from app.engine.packs import Pack, load_pack
 
 log = logging.getLogger(__name__)
@@ -27,7 +27,11 @@ class Choose(BaseModel):
 
 class Combat(BaseModel):
     turn: int
-    result: str
+    type: str
+    target: str | None = None
+    x: int | None = None
+    y: int | None = None
+    stance: str | None = None
 
 
 def _version_key(pack: Pack) -> tuple[int, ...]:
@@ -69,15 +73,17 @@ def router(settings: Settings) -> APIRouter:
         state = save["state"]
         if state["scene"] != game.EPILOGUE and state["scene"] not in pack.scenes:
             raise HTTPException(409, "The campaign changed and this save no longer fits it.")
+        if state["combat"]:
+            battles.start(pack, state, save["rng_seed"])  # saves from before combat existed
         return save, pack
 
-    def act(save_id: int, turn: int, action, value: str) -> dict:
+    def act(save_id: int, turn: int, action, *values, **options) -> dict:
         save, pack = open_save(save_id)
         state = save["state"]
         if state["turn"] != turn:
             raise HTTPException(409, "This page is out of date. Reload it.")
         try:
-            action(pack, state, save["rng_seed"], value)
+            action(pack, state, save["rng_seed"], *values, **options)
         except game.ActionError as error:
             raise HTTPException(400, str(error)) from error
         if not state_manager.update_save(settings.db_path, save_id, turn, state):
@@ -126,6 +132,8 @@ def router(settings: Settings) -> APIRouter:
 
     @api.post("/games/{save_id}/combat")
     def combat(save_id: int, request: Combat) -> dict:
-        return act(save_id, request.turn, game.resolve_combat, request.result)
+        tile = None if request.x is None or request.y is None else (request.x, request.y)
+        return act(save_id, request.turn, game.fight, request.type,
+                   target=request.target, tile=tile, stance=request.stance)
 
     return api

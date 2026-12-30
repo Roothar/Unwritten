@@ -50,7 +50,9 @@ def test_random_playthroughs_reach_the_epilogue(frost):
                 assert len(shown["epilogue"]) == len(frost.epilogues.slides)
                 break
             if state["combat"]:
-                game.resolve_combat(frost, state, seed, pick.choice(shown["combat"]["results"]))
+                # Fights are covered in test_combat.py; here any result may follow.
+                results = [r for r in game.COMBAT_RESULTS if state["combat"][r]]
+                game.resolve_combat(frost, state, seed, pick.choice(results))
             else:
                 open_ = [c["id"] for c in shown["choices"] if c["available"]]
                 assert open_, state["scene"]
