@@ -190,7 +190,9 @@ Premie: Heavy +60, High Stance +40, krytyk +50, Execution +50, atakujący w Guar
 | `blade_venom` | 3 następne trafienia: test RES celu DC 13, porażka to 3 HP na początku 2 kolejnych tur |
 | `firecracker` | zasięg 3, 6 obrażeń Poise w polu 3×3 |
 
-**Pojedynek (`mode: "duel"`):** arena 6×4, 1 na 1, bez osłon, trawy i dymu na starcie. Broń dystansowa, dym, trucizna i petardy są możliwe, ale to oszustwo: -20 Honoru i flaga `duel_cheated`. Ucieczka: -25 Honoru i osobne przejście fabularne.
+Rzut wymaga linii strzału i odległości do 3. Petarda trafia wszystkich w polu, także swoich. Trucizna działa na 3 kolejne trafienia w zwarciu, a test to `d20 + mod(RES) >= 13`. Dym rzucony leży na wierzchu terenu, więc sumuje się z `half_cover`.
+
+**Pojedynek (`mode: "duel"`):** arena 6×4, 1 na 1, bez osłon, trawy i dymu na starcie. Broń dystansowa, dym, trucizna i petardy są możliwe, ale to oszustwo: -20 Honoru (raz na pojedynek) i flaga `duel_cheated`. Leczenie jest dozwolone. Ucieczka: -25 Honoru i osobne przejście fabularne.
 
 **Po walce:** gracz na 0 HP oznacza przegraną, a przegrana prowadzi do sceny, nie do ekranu końca gry. Towarzysz na 0 HP jest powalony i wraca po walce. Każdy ma potem co najmniej 50% HP. Scena z `"rest": true` leczy do pełna.
 
@@ -210,7 +212,7 @@ AI sprawdza reguły od góry i wykonuje pierwszą możliwą, aż skończą się 
 - **`swordsman` (katana):** 1) cel Staggered w zasięgu: High Stance i Heavy. 2) HP poniżej 40%: Guard Stance. 3) cel w zasięgu: Quick Strike. 4) idź na pole flankujące, a jeśli go nie ma, do najbliższego wroga.
 - **`spearman` (spear):** 1) Guard Stance. 2) cel w linii na 2 polach: Quick Strike. 3) wróg na sąsiednim polu: cofnij się o 1 (raz na turę, tylko tam, skąd dalej sięga), inaczej Quick Strike. 4) idź na pole, z którego włócznia sięga celu, najlepiej z 2 pól i w najwęższym miejscu. 5) Brace.
 - **`marksman` (musket lub longbow):** 1) wróg bliżej niż 3 pola: odejdź, ale tak, by zostało AP na strzał. 2) broń pusta i brak wroga w promieniu 3: Reload. 3) stań na `half_cover` z linią strzału. 4) strzelaj w cel z najwyższą szansą trafienia.
-- **`shinobi` (dagger):** wybierz wrogiego strzelca, a jeśli go nie ma, cel z najmniejszym pancerzem, dojdź na flankę, Quick Strike. Bomba dymna dojdzie razem z przedmiotami w Etapie 3.
+- **`shinobi` (dagger):** wybierz wrogiego strzelca, a jeśli go nie ma, cel z najmniejszym pancerzem, dojdź na flankę, Quick Strike. Ma 1 bombę dymną: rzuca ją pod siebie, gdy wrogi strzelec ma na niego linię strzału i nie jest jeszcze ukryty.
 
 Broniący się używa reakcji na kontratak automatycznie, tak samo po obu stronach.
 

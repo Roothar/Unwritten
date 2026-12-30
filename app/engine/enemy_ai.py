@@ -194,6 +194,12 @@ def _marksman(battle: dict, seed: int, u: dict) -> bool:
 
 
 def _shinobi(battle: dict, seed: int, u: dict) -> bool:
+    shot_at = any(f["ranged"] and combat.can_target(battle, f, u, "shot") for f in combat.foes(battle, u))
+    if (u.get("smoke_bombs") and shot_at and not u["used_item"] and u["ap"] >= presets.AP_COST["item"]
+            and not combat.concealed(battle, combat.pos(u))):
+        u["smoke_bombs"] -= 1
+        combat.perform(battle, seed, "item", item="smoke_bomb", tile=combat.pos(u))
+        return True
     targets = sorted(combat.foes(battle, u), key=lambda f: (f["ranged"] is None, f["armor"], _priority(u)(f)))
     in_reach = [f for f in targets if combat.can_target(battle, u, f, "quick")]
     if in_reach:

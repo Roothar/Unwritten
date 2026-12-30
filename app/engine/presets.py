@@ -46,6 +46,15 @@ FLANK_POISE = 2
 SMOKE_ROUNDS = 2
 HEAL_AMOUNT = 10
 AFTER_BATTLE_HP_PERCENT = 50
+THROW_RANGE = 3
+VENOM_HITS = 3
+VENOM_DC = 13
+VENOM_DAMAGE = 3
+VENOM_TURNS = 2
+FIRECRACKER_POISE = 6
+ENEMY_SMOKE_BOMBS = 1  # carried by each shinobi
+DUEL_CHEAT_HONOR = -20
+THROWN = ("smoke_bomb", "firecracker")
 
 # min damage, max damage, poise, to-hit, range
 WEAPONS = {
