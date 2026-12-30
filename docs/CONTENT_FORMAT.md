@@ -28,7 +28,7 @@ frost_gate_01/
 | `world` | wszystkie pliki powyżej; da się zagrać od razu |
 | `storyline` | `manifest.json`, `story.json`, akty i `epilogues.json`; opcjonalnie `entities.json` i `voice_cast.json` z nowymi wpisami. Świat pochodzi z paczki wskazanej w `requires` |
 
-`storyline` może używać ID ze świata i dodawać nowe, ale nie może nadpisać istniejących. Ma własny start i zaczyna nową grę.
+Gra nie instaluje jeszcze paczek `storyline`; import odrzuca je z taką informacją. `storyline` może używać ID ze świata i dodawać nowe, ale nie może nadpisać istniejących. Ma własny start i zaczyna nową grę.
 
 ```json
 {
@@ -49,12 +49,12 @@ W `storyline` pole `requires` ma postać `{ "id": "frost_gate_01", "version": "0
 
 ### Import krok po kroku
 
-1. **Rozpakowanie do katalogu tymczasowego.** Limity: 200 MB pliku, 500 MB po rozpakowaniu, 2000 plików. Tylko `.json`, `.png`, `.webp`, `.jpg`. Odrzucane są ścieżki bezwzględne, `..`, dowiązania i pliki spoza struktury.
-2. **Wersja formatu.** Inny pierwszy numer albo wersja nowsza od obsługiwanej: odmowa z informacją, co zaktualizować. Starsza: automatyczna migracja.
+1. **Rozpakowanie do katalogu tymczasowego.** Limity: 200 MB pliku, 500 MB po rozpakowaniu, 2000 plików. Tylko `.json`, `.png`, `.webp`, `.jpg`. Odrzucane są ścieżki bezwzględne, `..`, dowiązania, pliki ukryte i pliki spoza struktury. ZIP całego folderu paczki (jeden katalog nadrzędny) też jest przyjmowany, a śmieci systemowe (`__MACOSX`, `.DS_Store`, `Thumbs.db`) są pomijane.
+2. **Wersja formatu.** Obsługiwana jest tylko `1.0`; inna wersja to odmowa z informacją, co zaktualizować. Migracje pojawią się razem z drugą wersją formatu.
 3. **Pydantic**, potem **walidator** (§9).
 4. **Podsumowanie dla gracza:** tytuł, rozmiar, ostrzeżenia, brakujące grafiki.
-5. **Instalacja jednym przeniesieniem** do `/data/content/campaigns/{id}/{version}/`. Błąd na dowolnym kroku nie zostawia śladów.
-6. **Audio** trafia do kolejki. Grać można od razu.
+5. **Instalacja jednym przeniesieniem** do `/data/content/campaigns/{id}/{version}/`. Błąd na dowolnym kroku nie zostawia śladów. Ta sama wersja z tą samą zawartością (także obrazkami) nie instaluje się drugi raz, a ta sama wersja z inną zawartością jest odrzucana: trzeba podnieść `version`.
+6. **Audio** powstaje przy pierwszym odsłuchaniu (kolejki jeszcze nie ma). Grać można od razu.
 
 Paczka to dane, nigdy kod. UI wstawia teksty jako zwykły tekst, nie HTML. Paczka nie zawiera audio, bo powstaje na serwerze. Zapis gry pamięta ID, wersję i hash paczki, więc nowa wersja instaluje się obok i nie psuje trwającej gry.
 

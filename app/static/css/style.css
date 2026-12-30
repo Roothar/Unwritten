@@ -46,3 +46,10 @@ main:has(#battle:not(:empty)) { max-width: 60rem; }
 .log { max-height: 12rem; overflow-y: auto; font-size: 0.9rem; color: var(--steel); }
 .log p { margin: 0.15rem 0; }
 .log p:first-child { color: var(--parchment); }
+#library { margin-top: 2rem; border-top: 1px solid var(--steel); }
+#library ul { list-style: none; padding: 0; }
+#library li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.4rem 0; }
+#library li span:first-child { flex: 1 1 14rem; }
+#library a { color: inherit; }
+#library textarea { width: 100%; box-sizing: border-box; font: 0.8rem monospace; color: inherit; background: #24212a; border: 1px solid var(--steel); }
+.import input { max-width: 100%; }
