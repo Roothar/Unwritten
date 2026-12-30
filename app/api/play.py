@@ -1,6 +1,4 @@
 """HTTP actions for playing. All rules live in app/engine."""
-import logging
-from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
@@ -9,10 +7,9 @@ from pydantic import BaseModel
 from app import __version__
 from app.config import Settings
 from app.engine import battles, game, rng, state_manager
-from app.engine.packs import Pack, load_pack
+from app.engine.packs import Pack
+from app.services.pack_service import find_packs, version_key
 from app.services.tts_service import Narrator, Unavailable, spoken_text
-
-log = logging.getLogger(__name__)
 
 # For cast roles that ask for an engine this server does not run (Piper).
 FALLBACK_VOICE = "bm_daniel"
@@ -38,29 +35,6 @@ class Combat(BaseModel):
     y: int | None = None
     stance: str | None = None
     item: str | None = None
-
-
-def _version_key(pack: Pack) -> tuple[int, ...]:
-    return tuple(int(part) for part in pack.version.split("."))
-
-
-def find_packs(settings: Settings) -> dict[tuple[str, str], Pack]:
-    """Packs shipped with the image plus those installed under DATA_DIR."""
-    installed = settings.data_dir / "content" / "campaigns"
-    folders: list[Path] = []
-    for root in (settings.bundled_packs, installed):
-        if root.is_dir():
-            for manifest in [*root.glob("*/manifest.json"), *root.glob("*/*/manifest.json")]:
-                folders.append(manifest.parent)
-    packs = {}
-    for folder in folders:
-        try:
-            pack = load_pack(folder)
-        except (ValueError, OSError) as error:
-            log.warning("Skipping pack %s:\n%s", folder, error)
-            continue
-        packs[(pack.id, pack.version)] = pack
-    return packs
 
 
 def router(settings: Settings) -> APIRouter:
@@ -100,7 +74,7 @@ def router(settings: Settings) -> APIRouter:
     @api.get("/packs")
     def packs() -> list[dict]:
         newest = {}
-        for pack in sorted(find_packs(settings).values(), key=_version_key):
+        for pack in sorted(find_packs(settings).values(), key=lambda p: version_key(p.version)):
             newest[pack.id] = {
                 "id": pack.id, "version": pack.version,
                 "title": pack.manifest.title, "description": pack.manifest.description,
@@ -116,7 +90,7 @@ def router(settings: Settings) -> APIRouter:
         matching = [p for p in find_packs(settings).values() if p.id == request.pack_id]
         if not matching:
             raise HTTPException(404, "No such campaign.")
-        pack = max(matching, key=_version_key)
+        pack = max(matching, key=lambda p: version_key(p.version))
         seed = rng.new_seed()
         try:
             state = game.new_game(pack, seed, request.name, request.attributes, request.skills)

@@ -31,6 +31,12 @@
         <div id="skills" class="grid"></div>
         <button id="begin" type="submit">Begin</button>
       </form>
+      <section id="library">
+        <h2>Campaigns</h2>
+        <ul id="library-list"></ul>
+        <label class="import">Import a pack <input id="pack-file" type="file" accept=".unwritten,.zip"></label>
+        <div id="import-result" aria-live="polite"></div>
+      </section>
     </section>
 
     <section id="game" hidden>
@@ -48,6 +54,7 @@
   <script src="js/narrator.js"></script>
   <script src="js/sfx.js"></script>
   <script src="js/combat_canvas.js"></script>
+  <script src="js/packs.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

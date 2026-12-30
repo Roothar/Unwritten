@@ -9,7 +9,7 @@
 | 1. Rdzeń tekstowy i walidator | gotowy (bez W102, W202, W203; punkty z awansu nie są jeszcze rozdawane) |
 | 2. Mały grywalny wycinek | gotowy, czeka na próbę na Unraidzie |
 | 3. Pełna walka i audio | gotowy bez Pipera (role `piper` czyta Kokoro `bm_daniel`), czeka na próbę |
-| 4. Pełny Prolog i ekran importu | treść Prologu gotowa, import czeka |
+| 4. Pełny Prolog i ekran importu | import i eksport gotowe (bez paczek `storyline`), czeka na próbę |
 | 5. Campaign Studio | czeka |
 | 6. Zdarzenia w trakcie gry | czeka |
 
@@ -34,3 +34,4 @@
 - 2026-12-30: Etap 2, walka: `combat_engine.py`, `enemy_ai.py`, `battles.py`, plansza na Canvas; rangi wrogów osłabione po symulacji na siatce.
 - 2026-12-30: Etap 2, lektor: `tts_service.py` (Kokoro fp32 w obrazie, cache w `audio_cache`), przycisk „Read aloud”. Pierwsza linia ok. 5 s na 4 rdzeniach.
 - 2026-12-30: Etap 3: bomba dymna, petarda, trucizna, oszustwo w pojedynku, obsada głosów, czytanie kluczowych momentów walki, dźwięki w przeglądarce (`sfx.js`).
+- 2026-12-30: Etap 4: `pack_service.py`, `/api/library`, sekcja „Campaigns” na ekranie startowym (import z raportem, eksport, usuwanie). Test przechodzi zaimportowany Prolog do wszystkich trzech zakończeń.

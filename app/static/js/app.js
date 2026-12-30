@@ -90,6 +90,7 @@ async function showStart() {
   $("pack").onchange = describe;
   describe();
   $("begin").disabled = !packs.length;
+  await Library.show();
 }
 
 function draw(view) {

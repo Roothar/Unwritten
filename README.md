@@ -28,7 +28,7 @@ Obraz ma ok. 1,2 GB, bo zawiera model lektora, więc pierwsza budowa trwa dłuż
 
 Gra jest pod adresem `http://ADRES_SERWERA:8502`. Nie ma logowania, więc nie wystawiaj portu do internetu.
 
-Kampania „The Frost Gate” jest w obrazie, więc od razu można zacząć nową grę. Własne paczki można wgrać (rozpakowane) do `/mnt/user/appdata/unwritten/content/campaigns/`.
+Kampania „The Frost Gate” jest w obrazie, więc od razu można zacząć nową grę. Własne paczki (`.unwritten` lub `.zip`) importuje się na ekranie startowym, w sekcji „Campaigns”. Można tam też każdą kampanię wyeksportować, a zaimportowaną usunąć. Nowa wersja paczki musi mieć wyższy `version` w `manifest.json`.
 
 ## Praca lokalna
 
