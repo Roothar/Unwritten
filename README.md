@@ -7,7 +7,7 @@ Tekstowe cRPG z lektorem i taktyczną walką 2D, uruchamiane na własnym serwerz
 W terminalu Unraida:
 
 ```bash
-git clone https://github.com/Roothar/Unwritten.git /mnt/user/appdata/unwritten/source
+git clone -b main https://github.com/Roothar/Unwritten.git /mnt/user/appdata/unwritten/source
 cd /mnt/user/appdata/unwritten/source
 docker compose up -d --build
 ```
