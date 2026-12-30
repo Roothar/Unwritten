@@ -356,11 +356,15 @@ Każda ważna walka powinna mieć obok drogę bez walki z tą samą wartością 
 python -m app.tools.validate_pack content/campaigns/frost_gate_01
 ```
 
-To samo działa w GitHub Actions po każdej zmianie w `content/` i na ekranie importu w grze. **Błąd** blokuje paczkę. **Ostrzeżenie** nie blokuje.
+To samo działa w GitHub Actions po każdym commicie i będzie działać na ekranie importu w grze. **Błąd** blokuje paczkę. **Ostrzeżenie** nie blokuje.
+
+W trakcie pisania paczki służy `--partial`: brak pliku jest wtedy ostrzeżeniem W105, a nie błędem. Tak działa GitHub Actions.
+
+**Od Etapu 0 sprawdzana jest tylko struktura** (E1xx: JSON, pola i wartości w obrębie jednego pliku, także rozmiary plansz i układ pojedynku). Odwołania między plikami, graf i pozostałe kody dochodzą w Etapie 1.
 
 | Kod | Błąd |
 |---|---|
-| E1xx | JSON, brakujące lub nieznane pole, zła wartość |
+| E1xx | E101 zły JSON, E102 brakujące pole, E103 nieznane pole, E104 zła wartość, E105 brak pliku, E106 nieoczekiwany plik |
 | E2xx | odwołanie do nieistniejącej sceny, flagi, postaci, przedmiotu, starcia, frakcji, głosu; powtórzone ID |
 | E301 | scena nieosiągalna ze startu |
 | E302 | ze sceny nie da się dojść do epilogu |
@@ -374,6 +378,7 @@ To samo działa w GitHub Actions po każdej zmianie w `content/` i na ekranie im
 | Kod | Ostrzeżenie |
 |---|---|
 | W101 | segment poza 8–60 słów |
+| W105 | brak pliku w paczce sprawdzanej z `--partial` |
 | W102 | brak grafiki; gra pokaże zastępczą |
 | W201 | flaga ustawiana, ale nigdzie nieużywana |
 | W202 | próg Honoru, reputacji lub Approval wyższy niż suma możliwych premii |
