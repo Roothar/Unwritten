@@ -3,6 +3,7 @@ from app.engine import battles, combat_engine, presets, rng, schemas
 from app.engine.packs import Pack
 
 EPILOGUE = "@epilogue"
+NARRATOR_ROLE = "narrator_main"
 COMBAT_RESULTS = ("win", "lose", "flee")
 
 
@@ -283,15 +284,31 @@ def _slides(pack: Pack, state: dict) -> list[schemas.Variant]:
     return [next(v for v in slide.variants if met(state, v.conditions)) for slide in pack.epilogues.slides]
 
 
-def narration(pack: Pack, state: dict) -> list[str]:
-    """What the narrator reads for this state, in the order it is shown."""
-    lines = [entry["text"] for entry in state["last"] if entry["type"] == "text" and entry.get("read", True)]
+def _voice(pack: Pack, speaker: str) -> tuple[str, float | None]:
+    """Voice role of a speaker and the speed override; the narrator reads for everyone else."""
+    for character in [*pack.entities.npcs, *pack.entities.companions]:
+        if character.id == speaker:
+            return character.voice_role, getattr(character, "voice_speed", None)
+    return NARRATOR_ROLE, None
+
+
+def narration(pack: Pack, state: dict) -> list[tuple[str, str, float | None]]:
+    """What is read aloud for this state, in the order it is shown: text, voice role, speed."""
+    def narrated(text: str) -> tuple[str, str, None]:
+        return text, NARRATOR_ROLE, None
+
+    lines = [narrated(e["text"]) for e in state["last"] if e["type"] == "text" and e.get("read", True)]
     if state["combat"]:
-        lines.append(pack.encounters[state["combat"]["encounter"]].intro)
+        # The fight is introduced once; after that only the key moments are read.
+        called = state["combat"].get("battle", {}).get("callouts")
+        if called is None:
+            lines.append(narrated(pack.encounters[state["combat"]["encounter"]].intro))
+        else:
+            lines += [narrated(text) for text in called]
     elif state["scene"] == EPILOGUE:
-        lines += [v.tts_text or v.display_text for v in _slides(pack, state)]
+        lines += [narrated(v.tts_text or v.display_text) for v in _slides(pack, state)]
     else:
-        lines += [spoken for _, _, spoken in _segments(pack, state)]
+        lines += [(spoken, *_voice(pack, who)) for who, _, spoken in _segments(pack, state)]
     return lines
 
 

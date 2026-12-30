@@ -144,11 +144,10 @@ function draw(view) {
     `Companions: ${s.party.map((c) => `${c.name} (${c.approval})`).join(", ") || "none"}`,
     `Reputation: ${s.reputation.map((r) => `${r.name} ${r.value}`).join(", ") || "none"}`,
   ].map((line) => element("p", line)));
-  // A fight is introduced once, not after every blow.
-  if (!sameFight) {
-    window.scrollTo(0, 0);
-    Narrator.read(view);
-  }
+  if (sameFight) Sfx.play(view.combat.sounds);
+  else window.scrollTo(0, 0);
+  // In a fight a quiet action must not cut off the line being read.
+  if (!sameFight || view.narration) Narrator.read(view);
 }
 
 function action(label, kind, body) {

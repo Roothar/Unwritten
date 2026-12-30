@@ -16,7 +16,13 @@ const Narrator = (() => {
     player.onended = () => play(view, line + 1);
     player.src = url(view, line);
     player.play().catch(() => {});
-    if (line + 1 < view.narration) fetch(url(view, line + 1)).catch(() => {});  // have the next one ready
+  }
+
+  // Ask for the rest one by one, so later lines are made while the first one plays.
+  async function prepare(view) {
+    for (let line = 1; on && view === shown && line < view.narration; line++) {
+      await fetch(url(view, line)).then((r) => r.blob()).catch(() => {});
+    }
   }
 
   function stop() {
@@ -29,6 +35,7 @@ const Narrator = (() => {
     stop();
     shown = view;
     play(view, 0);
+    prepare(view);
   }
 
   function show() {

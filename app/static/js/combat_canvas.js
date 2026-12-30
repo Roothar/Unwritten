@@ -37,7 +37,16 @@ const Combat = (() => {
       g.font = "11px Georgia, serif";
       g.fillText(TERRAIN[t.type], t.x * CELL + CELL / 2, t.y * CELL + CELL / 2);
     }
-    for (const m of combat.moves) {
+    for (const t of combat.smoke) {
+      g.fillStyle = "rgba(139,145,154,0.45)";
+      g.fillRect(t.x * CELL + 1, t.y * CELL + 1, CELL - 2, CELL - 2);
+    }
+    const thrown = combat.items.find((i) => `item:${i.id}` === mode);
+    for (const t of thrown?.tiles ?? []) {
+      g.strokeStyle = COLORS.target;
+      g.strokeRect(t.x * CELL + 5.5, t.y * CELL + 5.5, CELL - 11, CELL - 11);
+    }
+    for (const m of thrown ? [] : combat.moves) {
       g.fillStyle = COLORS.move;
       g.fillRect(m.x * CELL + 3, m.y * CELL + 3, CELL - 6, CELL - 6);
       g.fillStyle = COLORS.muted;
@@ -115,24 +124,35 @@ const Combat = (() => {
       const x = Math.floor(((event.clientX - rect.left) / rect.width) * combat.width);
       const y = Math.floor(((event.clientY - rect.top) / rect.height) * combat.height);
       const unit = combat.units.find((u) => u.x === x && u.y === y);
-      if (unit && (combat.targets[mode] ?? []).some((t) => t.id === unit.id)) send({ type: mode, target: unit.id });
+      const thrown = combat.items.find((i) => `item:${i.id}` === mode);
+      if (thrown) {
+        if (thrown.tiles.some((t) => t.x === x && t.y === y)) send({ type: "item", item: thrown.id, x, y });
+      } else if (unit && (combat.targets[mode] ?? []).some((t) => t.id === unit.id)) send({ type: mode, target: unit.id });
       else if (!unit && combat.moves.some((m) => m.x === x && m.y === y)) send({ type: "move", x, y });
     });
 
     const modes = Object.keys(ATTACKS).filter((kind) => (kind === "shot" ? hero?.ranged : hero?.melee));
-    if (!modes.includes(mode)) mode = modes[0] ?? "quick";
+    const armed = combat.items.filter((i) => i.tiles.length).map((i) => `item:${i.id}`);
+    if (!modes.includes(mode) && !armed.includes(mode)) mode = modes[0] ?? "quick";
     for (const kind of modes) {
-      controls.append(button(`${ATTACKS[kind]} (${combat.costs[kind]} AP)`, () => { mode = kind; redraw(); }, kind === mode));
+      const warning = kind === "shot" && combat.shot_cheats ? ", cheating: -20 Honor" : "";
+      controls.append(button(`${ATTACKS[kind]} (${combat.costs[kind]} AP${warning})`, () => { mode = kind; redraw(); }, kind === mode));
     }
     for (const stance of combat.stances) {
       controls.append(button(`${words(stance)} stance (${combat.costs.stance} AP)`, () => send({ type: "stance", stance })));
     }
     if (combat.can_brace) controls.append(button(`Brace (${combat.costs.brace} AP)`, () => send({ type: "brace" })));
     if (combat.can_reload) controls.append(button(`Reload (${combat.costs.reload} AP)`, () => send({ type: "reload" })));
-    for (const id of combat.patients) {
-      const name = combat.units.find((u) => u.id === id).name;
-      controls.append(button(`Poultice on ${name} (${combat.costs.item} AP, ${combat.poultices} left)`,
-        () => send({ type: "item", target: id })));
+    for (const item of combat.items) {
+      const note = `(${combat.costs.item} AP, ${item.count} left${item.cheat ? ", cheating: -20 Honor" : ""})`;
+      if (item.tiles.length) {
+        const key = `item:${item.id}`;
+        controls.append(button(`Throw ${item.name} ${note}`, () => { mode = mode === key ? "quick" : key; redraw(); }, mode === key));
+      }
+      for (const id of item.units) {
+        const name = combat.units.find((u) => u.id === id).name;
+        controls.append(button(`${item.name} on ${name} ${note}`, () => send({ type: "item", item: item.id, target: id })));
+      }
     }
     controls.append(button(hero ? "End turn" : "Continue", () => send({ type: "end" })));
     if (combat.can_flee) controls.append(button("Flee", () => send({ type: "flee" })));

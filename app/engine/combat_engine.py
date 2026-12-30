@@ -21,7 +21,8 @@ class ActionError(ValueError):
 def unit(uid: str, side: str, name: str, tile: Tile, attributes: dict[str, int], *,
          hp: int, max_hp: int, max_poise: int, armor: int = 0, first_step: int = 1,
          melee: str | None = None, melee_tier: int = 0, ranged: str | None = None, ranged_tier: int = 0,
-         bladework: int = 0, shooting: int = 0, tactics: int = 0, ai: str | None = None) -> dict:
+         bladework: int = 0, shooting: int = 0, tactics: int = 0, ai: str | None = None,
+         key: bool = False, smoke_bombs: int = 0) -> dict:
     return {
         "id": uid, "side": side, "name": name, "x": tile[0], "y": tile[1], "attributes": attributes,
         "hp": min(hp, max_hp), "max_hp": max_hp, "poise": max_poise, "max_poise": max_poise,
@@ -33,6 +34,7 @@ def unit(uid: str, side: str, name: str, tile: Tile, attributes: dict[str, int],
         "stagger": 0, "execution": False, "steadied": 0,
         "braced": False, "switched": False, "used_item": False, "hidden_attack": False,
         "free_step": False, "moved_first": False, "retreated": False,
+        "key": key, "smoke_bombs": smoke_bombs, "venom": 0, "poisoned": 0,
     }
 
 
@@ -42,6 +44,7 @@ def new_battle(encounter_id: str, attempt: int, width: int, height: int,
         "encounter": encounter_id, "attempt": attempt, "mode": mode, "width": width, "height": height,
         "terrain": [[x, y, kind] for (x, y), kind in terrain.items()],
         "units": units, "order": [], "current": 0, "round": 1, "n": 0, "log": [], "over": None,
+        "smoke": [],  # thrown smoke: [x, y, first round without it]
     }
     scores = {
         u["id"]: u["attributes"]["AGI"] + u["tactics"] + _roll(battle, seed, 6) for u in units
@@ -85,6 +88,10 @@ def distance(a: Tile, b: Tile) -> int:
 
 def terrain_at(battle: dict, tile: Tile) -> str | None:
     return next((kind for x, y, kind in battle["terrain"] if (x, y) == tile), None)
+
+
+def concealed(battle: dict, tile: Tile) -> bool:
+    return terrain_at(battle, tile) in CONCEALING or any((x, y) == tile for x, y, _ in battle.get("smoke", []))
 
 
 def occupant(battle: dict, tile: Tile) -> dict | None:
@@ -176,13 +183,13 @@ def odds(battle: dict, attacker: dict, target: dict, kind: str) -> tuple[int, in
     if not ranged and flanking(battle, attacker, target):
         hit += 10
         crit += 10
-    if terrain_at(battle, pos(attacker)) in CONCEALING and not attacker["hidden_attack"]:
+    if concealed(battle, pos(attacker)) and not attacker["hidden_attack"]:
         hit += 10
         crit += 10
     gap = distance(pos(attacker), pos(target))
     if ranged:
         covered = terrain_at(battle, pos(target)) == "half_cover"
-        hidden = terrain_at(battle, pos(target)) in CONCEALING
+        hidden = concealed(battle, pos(target))
         hit -= 40 if covered and hidden else 20 if covered else 30 if hidden else 0
         if any(distance(pos(attacker), pos(foe)) == 1 for foe in foes(battle, attacker)):
             hit -= 20
@@ -196,6 +203,15 @@ def _log(battle: dict, text: str) -> None:
     battle["log"] = [*battle["log"], text][-40:]
 
 
+def _sound(battle: dict, name: str) -> None:
+    battle.setdefault("sounds", []).append(name)
+
+
+def _call(battle: dict, text: str) -> None:
+    """A moment the narrator reads aloud; ordinary blows stay in the log."""
+    battle.setdefault("callouts", []).append(text)
+
+
 def _lose_poise(battle: dict, u: dict, amount: int) -> None:
     if u["steadied"] or u["stagger"] or not alive(u):
         return
@@ -204,6 +220,9 @@ def _lose_poise(battle: dict, u: dict, amount: int) -> None:
         u["stagger"] = 1
         u["execution"] = True
         _log(battle, f"{u['name']} is staggered.")
+        _sound(battle, "stagger")
+        if u.get("key"):
+            _call(battle, f"{u['name']}'s guard breaks.")
 
 
 def _strike(battle: dict, seed: int, attacker: dict, target: dict, kind: str, reaction: str | None = None) -> None:
@@ -214,13 +233,16 @@ def _strike(battle: dict, seed: int, attacker: dict, target: dict, kind: str, re
     tier = attacker["ranged_tier" if ranged else "melee_tier"]
     hit, crit = odds(battle, attacker, target, kind)
     flank = not ranged and flanking(battle, attacker, target)
-    if terrain_at(battle, pos(attacker)) in CONCEALING:
+    if concealed(battle, pos(attacker)):
         attacker["hidden_attack"] = True
     verb = {"quick": "strikes", "heavy": "strikes heavily at", "shot": "shoots at"}[kind]
     if reaction:
         verb = {"opportunity": "lashes out at", "counter": "counters"}[reaction]
 
+    if ranged:
+        _sound(battle, "shot")
     if _roll(battle, seed, 100) > hit:
+        _sound(battle, "miss")
         _log(battle, f"{attacker['name']} {verb} {target['name']} and misses.")
         if not ranged and target["stance"] == "guard" and reaction != "counter":
             _lose_poise(battle, attacker, presets.PARRY_POISE)
@@ -243,10 +265,18 @@ def _strike(battle: dict, seed: int, attacker: dict, target: dict, kind: str, re
         percent -= 50
     damage = max(1, base * percent // 100 - target["armor"])
     target["hp"] = max(0, target["hp"] - damage)
+    _sound(battle, "crit" if critical else "hit")
+    if critical:
+        _call(battle, f"A telling blow. {attacker['name']} wounds {target['name']}.")
+    if not ranged and attacker.get("venom"):
+        attacker["venom"] -= 1
+        if alive(target) and _roll(battle, seed, 20) + _mod(target, "RES") < presets.VENOM_DC:
+            target["poisoned"] = presets.VENOM_TURNS
+            _log(battle, f"{target['name']} is poisoned.")
     note = " Critical!" if critical else ""
     _log(battle, f"{attacker['name']} {verb} {target['name']}: {damage} damage.{note}")
     if not alive(target):
-        _log(battle, f"{target['name']} falls.")
+        _fall(battle, target)
     elif reaction != "counter":
         if not ranged:
             poise = max(1, poise + _mod(attacker, "MGT"))
@@ -257,6 +287,13 @@ def _strike(battle: dict, seed: int, attacker: dict, target: dict, kind: str, re
             if flank:
                 poise += presets.FLANK_POISE
         _lose_poise(battle, target, poise)
+
+
+def _fall(battle: dict, u: dict) -> None:
+    _log(battle, f"{u['name']} falls.")
+    _sound(battle, "fall")
+    if u.get("key"):
+        _call(battle, f"{u['name']} falls.")
 
 
 def _check_over(battle: dict) -> None:
@@ -338,6 +375,13 @@ def _begin_turn(battle: dict) -> None:
         u["ap"] -= presets.STAGGER_AP_PENALTY
     else:
         u["poise"] = min(u["max_poise"], u["poise"] + 1)
+    if u.get("poisoned"):
+        u["poisoned"] -= 1
+        u["hp"] = max(0, u["hp"] - presets.VENOM_DAMAGE)
+        _log(battle, f"{u['name']} suffers from poison: {presets.VENOM_DAMAGE} damage.")
+        if not alive(u):
+            _fall(battle, u)
+            _check_over(battle)
 
 
 def end_turn(battle: dict) -> None:
@@ -354,11 +398,14 @@ def end_turn(battle: dict) -> None:
         if battle["current"] == len(battle["order"]):
             battle["current"] = 0
             battle["round"] += 1
+            battle["smoke"] = [s for s in battle.get("smoke", []) if battle["round"] < s[2]]
             if battle["round"] == presets.SMOKE_ROUNDS + 1:
                 battle["terrain"] = [t for t in battle["terrain"] if t[2] != "smoke"]
         if alive(active(battle)):
             break
     _begin_turn(battle)
+    if not battle["over"] and not alive(active(battle)):  # poison can kill at the start of a turn
+        end_turn(battle)
 
 
 def _spend(u: dict, kind: str) -> None:
@@ -368,8 +415,61 @@ def _spend(u: dict, kind: str) -> None:
     u["ap"] -= cost
 
 
+def throw_tiles(battle: dict, u: dict) -> list[Tile]:
+    return [(x, y) for x in range(battle["width"]) for y in range(battle["height"])
+            if distance(pos(u), (x, y)) <= presets.THROW_RANGE and terrain_at(battle, (x, y)) != "full_cover"
+            and line_of_sight(battle, pos(u), (x, y))]
+
+
+def _blast(battle: dict, centre: Tile) -> list[Tile]:
+    tiles = [(centre[0] + dx, centre[1] + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+    return [t for t in tiles if inside(battle, t) and terrain_at(battle, t) != "full_cover"]
+
+
+def _use_item(battle: dict, u: dict, item: str, target: str | None, tile: Tile | None) -> None:
+    if u["used_item"]:
+        raise ActionError("One item per turn.")
+    if item == "healing_poultice":
+        patient = next((o for o in battle["units"] if o["id"] == target), None)
+        if (patient is None or not alive(patient) or patient["side"] != u["side"]
+                or patient["hp"] >= patient["max_hp"] or distance(pos(u), pos(patient)) > 1):
+            raise ActionError("Nobody there can use it.")
+        _spend(u, "item")
+        healed = min(presets.HEAL_AMOUNT, patient["max_hp"] - patient["hp"])
+        patient["hp"] += healed
+        _log(battle, f"{u['name']} treats {patient['name']}: {healed} HP.")
+        _sound(battle, "heal")
+    elif item == "blade_venom":
+        if u["melee"] is None or u.get("venom"):
+            raise ActionError("The blade cannot take more venom.")
+        _spend(u, "item")
+        u["venom"] = presets.VENOM_HITS
+        _log(battle, f"{u['name']} coats the blade in venom.")
+    elif item in presets.THROWN:
+        if tile not in throw_tiles(battle, u):
+            raise ActionError("You cannot throw it there.")
+        _spend(u, "item")
+        area = _blast(battle, tile)
+        if item == "smoke_bomb":
+            until = battle["round"] + presets.SMOKE_ROUNDS
+            kept = [s for s in battle.get("smoke", []) if (s[0], s[1]) not in area]
+            battle["smoke"] = [*kept, *([x, y, until] for x, y in area)]
+            _log(battle, f"{u['name']} throws a smoke bomb.")
+            _sound(battle, "smoke")
+        else:
+            _log(battle, f"{u['name']} throws a firecracker.")
+            _sound(battle, "bang")
+            for spot in area:
+                caught = occupant(battle, spot)
+                if caught:
+                    _lose_poise(battle, caught, presets.FIRECRACKER_POISE)
+    else:
+        raise ActionError("Unknown item.")
+    u["used_item"] = True
+
+
 def perform(battle: dict, seed: int, kind: str, *, target: str | None = None,
-            tile: Tile | None = None, stance: str | None = None) -> None:
+            tile: Tile | None = None, stance: str | None = None, item: str = "healing_poultice") -> None:
     """One action of the unit whose turn it is."""
     if battle["over"]:
         raise ActionError("The fight is over.")
@@ -414,16 +514,8 @@ def perform(battle: dict, seed: int, kind: str, *, target: str | None = None,
         _spend(u, kind)
         u["loaded"] = True
         _log(battle, f"{u['name']} reloads.")
-    elif kind == "item":  # healing; the caller takes the item from the inventory
-        patient = find(battle, target) if any(o["id"] == target for o in battle["units"]) else None
-        if (u["used_item"] or patient is None or not alive(patient) or patient["side"] != u["side"]
-                or patient["hp"] >= patient["max_hp"] or distance(pos(u), pos(patient)) > 1):
-            raise ActionError("Nobody there can use it.")
-        _spend(u, kind)
-        u["used_item"] = True
-        healed = min(presets.HEAL_AMOUNT, patient["max_hp"] - patient["hp"])
-        patient["hp"] += healed
-        _log(battle, f"{u['name']} treats {patient['name']}: {healed} HP.")
+    elif kind == "item":  # the caller takes the item from the inventory
+        _use_item(battle, u, item, target, tile)
     else:
         raise ActionError("Unknown action.")
     _check_over(battle)

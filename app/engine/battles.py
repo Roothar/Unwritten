@@ -12,7 +12,7 @@ def max_hp(resolve: int, level: int) -> int:
     return 20 + 2 * resolve + 3 * (level - 1)
 
 
-def _hero(pack: Pack, state: dict, uid: str, tile: tuple[int, int], duel: bool) -> dict:
+def _hero(pack: Pack, state: dict, uid: str, tile: tuple[int, int]) -> dict:
     items = {item.id: item for item in pack.entities.items}
     level = state["player"]["level"]
     if uid == PLAYER:
@@ -36,10 +36,9 @@ def _hero(pack: Pack, state: dict, uid: str, tile: tuple[int, int], duel: bool) 
         default_bow = None
     reduction, poise, first_step = presets.ARMOR[armor.base if armor else presets.DEFAULT_ARMOR]
     full = max_hp(attributes["RES"], level)
-    # Shooting in a duel is cheating; that arrives together with the other tricks.
-    ranged = None if duel else (bow.base if bow else default_bow)
+    ranged = bow.base if bow else default_bow
     return combat.unit(
-        uid, "hero", name, tile, dict(attributes),
+        uid, "hero", name, tile, dict(attributes), key=uid == PLAYER,
         hp=state.get("hp", {}).get(uid, full), max_hp=full,
         max_poise=8 + attributes["RES"] + poise, armor=reduction, first_step=first_step,
         melee=main.base if main else presets.DEFAULT_WEAPON, melee_tier=main.tier if main else 0,
@@ -55,7 +54,8 @@ def _enemy(entry, uid: str, name: str, tile: tuple[int, int]) -> dict:
         uid, "enemy", name, tile, dict.fromkeys(presets.ATTRIBUTES, presets.ATTRIBUTE_BASE),
         hp=hp, max_hp=hp, max_poise=poise, armor=armor,
         melee=None if ranged else entry.weapon, ranged=entry.weapon if ranged else None,
-        bladework=skill, shooting=skill, ai=entry.archetype,
+        bladework=skill, shooting=skill, ai=entry.archetype, key=entry.rank in ("elite", "boss"),
+        smoke_bombs=presets.ENEMY_SMOKE_BOMBS if entry.archetype == "shinobi" else 0,
     )
 
 
@@ -70,7 +70,7 @@ def start(pack: Pack, state: dict, seed: int) -> None:
     attempts[encounter.id] = attempts.get(encounter.id, 0) + 1
     duel = encounter.mode == "duel"
     party = [PLAYER] if duel else [PLAYER, *state["party"]]
-    units = [_hero(pack, state, uid, (spot.x, spot.y), duel)
+    units = [_hero(pack, state, uid, (spot.x, spot.y))
              for uid, spot in zip(party, encounter.player_spawn)]
     enemies = {enemy.id: enemy for enemy in pack.entities.enemies}
     total = [spawn.enemy for spawn in encounter.enemies]
@@ -93,18 +93,36 @@ def run_enemies(battle: dict, seed: int) -> None:
         enemy_ai.take_turn(battle, seed)
 
 
-def _healing_items(pack: Pack, state: dict) -> list[str]:
-    healing = {i.id for i in pack.entities.items if i.type == "consumable" and i.base == HEALING}
-    return [i for i in state["items"] if i in healing]
+def _consumables(pack: Pack, state: dict) -> dict[str, tuple[str, str, int]]:
+    """Carried consumables: item id to (name, effect, how many)."""
+    known = {i.id: i for i in pack.entities.items if i.type == "consumable"}
+    return {i: (known[i].name, known[i].base, state["items"].count(i)) for i in state["items"] if i in known}
+
+
+def _cheats(battle: dict, kind: str, base: str | None) -> bool:
+    """Shots, smoke, venom and firecrackers break the rules of a duel."""
+    return battle["mode"] == "duel" and (kind == "shot" or (kind == "item" and base != HEALING))
 
 
 def act(pack: Pack, state: dict, seed: int, kind: str, **options) -> None:
     battle = state["combat"]["battle"]
-    if kind == "item" and not _healing_items(pack, state):
-        raise combat.ActionError("You have no healing poultice.")
+    item_id, base = options.pop("item", None), None
+    if kind == "item":
+        carried = _consumables(pack, state)
+        if item_id is None:
+            item_id = next((i for i, entry in carried.items() if entry[1] == HEALING), None)
+        if item_id not in carried:
+            raise combat.ActionError("You do not have that item.")
+        base = options["item"] = carried[item_id][1]
+    battle["sounds"], battle["callouts"] = [], []
     combat.perform(battle, seed, kind, **options)
     if kind == "item":
-        state["items"].remove(_healing_items(pack, state)[0])
+        state["items"].remove(item_id)
+    if _cheats(battle, kind, base) and not battle.get("cheated"):
+        battle["cheated"] = True
+        state["flags"]["duel_cheated"] = True
+        state["honor"] = max(-presets.SCORE_LIMIT, state["honor"] + presets.DUEL_CHEAT_HONOR)
+        battle["log"] = [*battle["log"], "The watch sees you break the rules of the duel."]
     run_enemies(battle, seed)
 
 
@@ -131,11 +149,23 @@ def view(pack: Pack, state: dict) -> dict:
             if affordable and combat.can_target(battle, hero, foe, kind)
             for hit, crit in [combat.odds(battle, hero, foe, kind)]
         ]
-    patients = [
-        u["id"] for u in battle["units"]
-        if u["side"] == "hero" and combat.alive(u) and u["hp"] < u["max_hp"]
-        and combat.distance(combat.pos(u), combat.pos(hero)) <= 1
-    ]
+    items = []
+    ready = not hero["used_item"] and hero["ap"] >= presets.AP_COST["item"]
+    for item_id, (name, base, count) in _consumables(pack, state).items():
+        entry = {"id": item_id, "name": name, "base": base, "count": count,
+                 "cheat": _cheats(battle, "item", base) and not battle.get("cheated"),
+                 "units": [], "tiles": []}
+        if ready and base == HEALING:
+            entry["units"] = [
+                u["id"] for u in battle["units"]
+                if u["side"] == "hero" and combat.alive(u) and u["hp"] < u["max_hp"]
+                and combat.distance(combat.pos(u), combat.pos(hero)) <= 1
+            ]
+        elif ready and base == "blade_venom" and hero["melee"] and not hero.get("venom"):
+            entry["units"] = [hero["id"]]
+        elif ready and base in presets.THROWN:
+            entry["tiles"] = [{"x": x, "y": y} for x, y in combat.throw_tiles(battle, hero)]
+        items.append(entry)
     shown = ("id", "side", "name", "x", "y", "hp", "max_hp", "poise", "max_poise", "stance", "steadied")
     return {
         "width": battle["width"], "height": battle["height"], "round": battle["round"],
@@ -151,7 +181,9 @@ def view(pack: Pack, state: dict) -> dict:
         "can_brace": not hero["braced"] and hero["ap"] >= presets.AP_COST["brace"],
         "can_reload": hero["ranged"] in presets.RELOAD_WEAPONS and not hero["loaded"]
         and hero["ap"] >= presets.AP_COST["reload"],
-        "poultices": len(_healing_items(pack, state)),
-        "patients": [] if not _healing_items(pack, state) or hero["used_item"] or hero["ap"] < presets.AP_COST["item"] else patients,
+        "items": items,
+        "smoke": [{"x": x, "y": y} for x, y, _ in battle.get("smoke", [])],
+        "sounds": battle.get("sounds", [])[-8:],
+        "shot_cheats": battle["mode"] == "duel" and not battle.get("cheated"),
         "costs": presets.AP_COST,
     }

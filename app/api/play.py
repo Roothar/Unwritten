@@ -14,6 +14,9 @@ from app.services.tts_service import Narrator, Unavailable, spoken_text
 
 log = logging.getLogger(__name__)
 
+# For cast roles that ask for an engine this server does not run (Piper).
+FALLBACK_VOICE = "bm_daniel"
+
 
 class NewGame(BaseModel):
     pack_id: str
@@ -34,6 +37,7 @@ class Combat(BaseModel):
     x: int | None = None
     y: int | None = None
     stance: str | None = None
+    item: str | None = None
 
 
 def _version_key(pack: Pack) -> tuple[int, ...]:
@@ -138,10 +142,12 @@ def router(settings: Settings) -> APIRouter:
         lines = game.narration(pack, save["state"])
         if not 0 <= line < len(lines):
             raise HTTPException(404, "No such line.")
-        role = pack.voices.roles["narrator_main"]
-        text = spoken_text(lines[line], pack.world.pronunciation_overrides)
+        spoken, role_id, speed = lines[line]
+        role = pack.voices.roles.get(role_id) or pack.voices.roles["narrator_main"]
+        voice = role.voice_id if role.provider == "kokoro" else FALLBACK_VOICE
+        text = spoken_text(spoken, pack.world.pronunciation_overrides)
         try:
-            path = narrator.speak(pack.id, role.voice_id, role.speed, text)
+            path = narrator.speak(pack.id, voice, speed or role.speed, text)
         except Unavailable as error:
             raise HTTPException(503, str(error)) from error
         return FileResponse(path, media_type=narrator.media_type, headers={"Cache-Control": "no-cache"})
@@ -158,6 +164,7 @@ def router(settings: Settings) -> APIRouter:
     def combat(save_id: int, request: Combat) -> dict:
         tile = None if request.x is None or request.y is None else (request.x, request.y)
         return act(save_id, request.turn, game.fight, request.type,
-                   target=request.target, tile=tile, stance=request.stance)
+                   target=request.target, tile=tile, stance=request.stance,
+                   item=request.item)
 
     return api
