@@ -1,0 +1,19 @@
+services:
+  unwritten:
+    build: .
+    container_name: unwritten
+    restart: unless-stopped
+    ports:
+      - "8085:8000"
+    volumes:
+      - /mnt/user/appdata/unwritten/content:/data/content
+      - /mnt/user/appdata/unwritten/saves:/data/saves
+      - /mnt/user/appdata/unwritten/audio_cache:/data/audio_cache
+      - /mnt/user/appdata/unwritten/images:/data/images
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - DATA_DIR=/data
+      - TTS_DEFAULT_PROVIDER=kokoro
+      - TTS_ALT_PROVIDER=piper
+      - LLM_BASE_URL=

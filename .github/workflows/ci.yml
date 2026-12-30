@@ -1,0 +1,55 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  content:
+    name: Validate content
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Validate packs
+        shell: bash
+        run: |
+          shopt -s nullglob
+          packs=(content/campaigns/*/)
+          if [ ${#packs[@]} -eq 0 ]; then
+            echo "No packs yet." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          code=0
+          python -m app.tools.validate_pack --partial "${packs[@]}" > report.txt || code=$?
+          cat report.txt
+          { echo '```text'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t unwritten .
+      - name: Start and check health
+        run: |
+          docker run -d --name unwritten -p 8085:8000 unwritten
+          for _ in $(seq 30); do
+            curl -fsS http://127.0.0.1:8085/api/health && exit 0
+            sleep 1
+          done
+          docker logs unwritten
+          exit 1
