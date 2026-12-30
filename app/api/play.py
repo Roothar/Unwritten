@@ -3,12 +3,14 @@ import logging
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from app import __version__
 from app.config import Settings
 from app.engine import battles, game, rng, state_manager
 from app.engine.packs import Pack, load_pack
+from app.services.tts_service import Narrator, Unavailable, spoken_text
 
 log = logging.getLogger(__name__)
 
@@ -59,6 +61,7 @@ def find_packs(settings: Settings) -> dict[tuple[str, str], Pack]:
 
 def router(settings: Settings) -> APIRouter:
     api = APIRouter(prefix="/api")
+    narrator = Narrator(settings.tts_model_dir, settings.data_dir / "audio_cache", settings.audio_format)
 
     def answer(save_id: int, pack: Pack, state: dict) -> dict:
         return {"id": save_id, **game.view(pack, state)}
@@ -125,6 +128,27 @@ def router(settings: Settings) -> APIRouter:
     def load(save_id: int) -> dict:
         save, pack = open_save(save_id)
         return answer(save_id, pack, save["state"])
+
+    @api.get("/games/{save_id}/audio/{line}")
+    def audio(save_id: int, line: int, turn: int) -> FileResponse:
+        """One narrated line of the current state. Only the game's own text can be asked for."""
+        save, pack = open_save(save_id)
+        if save["state"]["turn"] != turn:
+            raise HTTPException(409, "This page is out of date. Reload it.")
+        lines = game.narration(pack, save["state"])
+        if not 0 <= line < len(lines):
+            raise HTTPException(404, "No such line.")
+        role = pack.voices.roles["narrator_main"]
+        text = spoken_text(lines[line], pack.world.pronunciation_overrides)
+        try:
+            path = narrator.speak(pack.id, role.voice_id, role.speed, text)
+        except Unavailable as error:
+            raise HTTPException(503, str(error)) from error
+        return FileResponse(path, media_type=narrator.media_type, headers={"Cache-Control": "no-cache"})
+
+    @api.get("/narrator")
+    def narrator_status() -> dict[str, bool]:
+        return {"available": narrator.available}
 
     @api.post("/games/{save_id}/choose")
     def choose(save_id: int, request: Choose) -> dict:

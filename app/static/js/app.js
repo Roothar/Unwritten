@@ -64,6 +64,7 @@ function countPoints() {
 }
 
 async function showStart() {
+  Narrator.stop();
   const [packs, saves] = await Promise.all([call("api/packs"), call("api/saves")]);
   $("game").hidden = true;
   $("start").hidden = false;
@@ -143,7 +144,11 @@ function draw(view) {
     `Companions: ${s.party.map((c) => `${c.name} (${c.approval})`).join(", ") || "none"}`,
     `Reputation: ${s.reputation.map((r) => `${r.name} ${r.value}`).join(", ") || "none"}`,
   ].map((line) => element("p", line)));
-  if (!sameFight) window.scrollTo(0, 0);
+  // A fight is introduced once, not after every blow.
+  if (!sameFight) {
+    window.scrollTo(0, 0);
+    Narrator.read(view);
+  }
 }
 
 function action(label, kind, body) {

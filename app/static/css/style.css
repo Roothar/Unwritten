@@ -21,7 +21,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .failure, #error { color: var(--blood); }
 #battle canvas { display: block; width: 100%; height: auto; margin: 0 auto; touch-action: manipulation; }
 .controls { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; }
-.controls button[aria-pressed="true"] { border-color: #e8c15a; color: #e8c15a; }
+.controls button[aria-pressed="true"], #voice[aria-pressed="true"] { border-color: #e8c15a; color: #e8c15a; }
 .turn { margin: 0.4rem 0; }
 .roster { list-style: none; padding: 0; font-size: 0.9rem; }
 .roster .hero { color: var(--moss); }
