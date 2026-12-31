@@ -33,6 +33,7 @@ async function call(path, body) {
 async function run(task) {
   if (busy) return;
   busy = true;
+  document.body.classList.add("busy");
   $("error").textContent = "";
   try {
     await task();
@@ -40,16 +41,32 @@ async function run(task) {
     $("error").textContent = error.message;
   } finally {
     busy = false;
+    document.body.classList.remove("busy");
   }
 }
 
 function numberInput(box, key, label, value, min, max) {
-  const row = element("label", label);
+  const row = element("div", undefined, "stat");
+  const id = `stat-${key}`;
+  const name = element("label", label);
+  name.htmlFor = id;
   const input = element("input");
-  Object.assign(input, { type: "number", min, max, value });
+  Object.assign(input, { id, type: "number", min, max, value });
   input.dataset.key = key;
   input.addEventListener("input", countPoints);
-  row.append(input);
+  const step = (text, by, verb) => {
+    const button = element("button", text);
+    button.type = "button";
+    button.setAttribute("aria-label", `${verb} ${label}`);
+    button.addEventListener("click", () => {
+      input.value = Math.min(max, Math.max(min, Number(input.value) + by));
+      countPoints();
+    });
+    return button;
+  };
+  const stepper = element("span", undefined, "stepper");
+  stepper.append(step("−", -1, "Lower"), input, step("+", 1, "Raise"));
+  row.append(name, stepper);
   box.append(row);
 }
 
@@ -58,9 +75,13 @@ function values(box) {
 }
 
 function countPoints() {
-  const total = (box) => Object.values(values(box)).reduce((a, b) => a + b, 0);
-  $("attribute-points").textContent = `${36 - total("attributes")} points left`;
-  $("skill-points").textContent = `${6 - total("skills")} points left`;
+  const show = (badge, box, budget) => {
+    const left = budget - Object.values(values(box)).reduce((a, b) => a + b, 0);
+    $(badge).textContent = `${left} points left`;
+    $(badge).className = `points${left < 0 ? " over" : left === 0 ? " done" : ""}`;
+  };
+  show("attribute-points", "attributes", 36);
+  show("skill-points", "skills", 6);
 }
 
 async function showStart() {
@@ -70,14 +91,15 @@ async function showStart() {
   $("start").hidden = false;
   history.replaceState(null, "", location.pathname);
 
-  $("saves").replaceChildren(...(saves.length ? [element("h2", "Continue")] : []), ...saves.map((save) => {
-    const button = element("button", `${save.name}, ${save.updated_at} UTC`);
+  const list = element("div", undefined, "save-list");
+  list.append(...saves.map((save) => {
+    const button = element("button", undefined, "save");
     button.type = "button";
+    button.append(element("strong", save.name), element("small", `${save.updated_at} UTC`));
     button.addEventListener("click", () => run(async () => draw(await call(`api/games/${save.id}`))));
-    const row = element("p");
-    row.append(button);
-    return row;
+    return button;
   }));
+  $("saves").replaceChildren(...(saves.length ? [element("h2", "Continue", "section-title"), list] : []));
 
   $("pack").replaceChildren(...packs.map((pack) => {
     const option = element("option", pack.title);
@@ -93,27 +115,85 @@ async function showStart() {
   await Library.show();
 }
 
+// A stable colour for each speaker, so voices can be told apart at a glance.
+function hue(name) {
+  return [...name].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 360, 7);
+}
+
+function paragraph(segment) {
+  if (!segment.speaker) return element("p", segment.text);
+  const node = element("div", undefined, "line");
+  node.style.setProperty("--hue", hue(segment.speaker));
+  const avatar = element("span", segment.speaker.split(" ").slice(0, 2).map((part) => part[0]).join(""), "avatar");
+  avatar.setAttribute("aria-hidden", "true");
+  const said = element("div");
+  said.append(element("span", segment.speaker, "speaker"), element("p", segment.text));
+  node.append(avatar, said);
+  return node;
+}
+
+function rolled(entry) {
+  if (entry.type === "text") return element("p", entry.text, "muted");
+  const sign = entry.bonus < 0 ? "-" : "+";
+  const chip = element("span", undefined, `roll ${entry.success ? "success" : "failure"}`);
+  chip.append(element("b", words(entry.skill)), ` ${entry.die} ${sign} ${Math.abs(entry.bonus)} against ${entry.dc}. `,
+    element("b", entry.success ? "Success." : "Failure."));
+  const row = element("p");
+  row.append(chip);
+  return row;
+}
+
+function choiceButton(choice, index) {
+  const button = action(undefined, "choose", { choice_id: choice.id });
+  button.className = "choice";
+  button.disabled = !choice.available;
+  const tags = element("span", undefined, "tags");
+  if (choice.skill) tags.append(element("span", `${words(choice.skill)} ${choice.chance}%`, "tag check"));
+  if (choice.cost) tags.append(element("span", `Costs ${choice.cost.join(", ")}`, "tag cost"));
+  if (!choice.available && choice.hint) tags.append(element("span", choice.hint, "tag"));
+  const body = element("span");
+  body.append(element("span", choice.label, "label"), tags);
+  button.append(element("span", index + 1, "number"), body);
+  return button;
+}
+
+function sheet(s) {
+  const tiles = element("div", undefined, "tiles");
+  for (const [name, value] of [["Level", s.level], ["XP", s.xp], ["Honor", s.honor], ["Silver", s.silver]]) {
+    const tile = element("div");
+    tile.append(element("small", name, "muted"), element("b", value));
+    tiles.append(tile);
+  }
+  const list = (title, rows) => {
+    const items = element("ul");
+    items.append(...(rows.length ? rows : [["none"]]).map(([name, value]) => {
+      const item = element("li");
+      item.append(element("span", name), element("span", value, "muted"));
+      return item;
+    }));
+    return [element("h3", title), items];
+  };
+  return [
+    element("p", s.name, "who"), tiles,
+    ...list("Items", s.items.map((item) => [item])),
+    ...list("Companions", s.party.map((c) => [c.name, c.approval])),
+    ...list("Reputation", s.reputation.map((r) => [r.name, r.value])),
+  ];
+}
+
 function draw(view) {
   const sameFight = current && current.id === view.id && current.combat && view.combat;
   current = view;
   location.hash = view.id;
   $("start").hidden = true;
   $("game").hidden = false;
+  $("game").classList.toggle("fighting", Boolean(view.combat));
+  $("campaign").textContent = view.title;
   $("location").textContent = view.location;
 
-  $("last").replaceChildren(...view.last.map((entry) => {
-    if (entry.type === "text") return element("p", entry.text, "muted");
-    const sign = entry.bonus < 0 ? "-" : "+";
-    return element("p", `${words(entry.skill)}: ${entry.die} ${sign} ${Math.abs(entry.bonus)} against ${entry.dc}. ${entry.success ? "Success." : "Failure."}`,
-      entry.success ? "success" : "failure");
-  }));
+  $("last").replaceChildren(...view.last.map(rolled));
 
-  const paragraphs = view.segments.map((segment) => {
-    const node = element("p");
-    if (segment.speaker) node.append(element("span", segment.speaker, "speaker"));
-    node.append(segment.text);
-    return node;
-  });
+  const paragraphs = view.segments.map(paragraph);
   if (view.combat) paragraphs.push(element("p", view.combat.intro));
   paragraphs.push(...view.epilogue.map((text) => element("p", text)));
   $("text").replaceChildren(...paragraphs);
@@ -126,25 +206,8 @@ function draw(view) {
     $("battle").replaceChildren();
   }
 
-  const buttons = view.choices.map((choice) => {
-    let label = choice.label;
-    if (choice.skill) label += ` [${words(choice.skill)} ${choice.chance}%]`;
-    if (choice.cost) label += ` [Costs ${choice.cost.join(", ")}]`;
-    if (!choice.available && choice.hint) label += ` (${choice.hint})`;
-    const button = action(label, "choose", { choice_id: choice.id });
-    button.disabled = !choice.available;
-    return button;
-  });
-  $("choices").replaceChildren(...buttons);
-
-  const s = view.status;
-  $("sheet").replaceChildren(...[
-    `${s.name}, level ${s.level} (${s.xp} XP)`,
-    `Honor ${s.honor}. Silver ${s.silver}.`,
-    `Items: ${s.items.join(", ") || "none"}`,
-    `Companions: ${s.party.map((c) => `${c.name} (${c.approval})`).join(", ") || "none"}`,
-    `Reputation: ${s.reputation.map((r) => `${r.name} ${r.value}`).join(", ") || "none"}`,
-  ].map((line) => element("p", line)));
+  $("choices").replaceChildren(...view.choices.map(choiceButton));
+  $("sheet").replaceChildren(...sheet(view.status));
   if (sameFight) Sfx.play(view.combat.sounds);
   else window.scrollTo(0, 0);
   // In a fight a quiet action must not cut off the line being read.
@@ -163,6 +226,8 @@ function action(label, kind, body) {
 for (const [key, label] of Object.entries(ATTRIBUTES)) numberInput($("attributes"), key, label, 6, 3, 8);
 for (const skill of SKILLS) numberInput($("skills"), skill, words(skill), DEFAULTS[skill] ?? 0, 0, 3);
 countPoints();
+// The sheet starts open where there is room for it beside the story.
+$("character").open = window.matchMedia("(min-width: 62rem)").matches;
 
 $("new-game").addEventListener("submit", (event) => {
   event.preventDefault();
