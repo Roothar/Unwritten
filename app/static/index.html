@@ -3,36 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e14">
   <title>Unwritten</title>
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main>
-    <header>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 4C11 5 6 11 4 20c9-1 14-7 16-16ZM4 20 14 10"/></svg>
       <h1>Unwritten</h1>
-      <div>
-        <button id="voice" type="button" hidden aria-pressed="false">Read aloud</button>
-        <button id="effects" type="button" aria-pressed="true">Sound effects</button>
-        <button id="menu" type="button">Menu</button>
-      </div>
-    </header>
+    </div>
+    <nav>
+      <button id="voice" type="button" hidden aria-pressed="false">Read aloud</button>
+      <button id="effects" type="button" aria-pressed="true">Sound effects</button>
+      <button id="menu" type="button">Menu</button>
+    </nav>
+  </header>
+  <main>
     <p id="error" role="alert"></p>
 
     <section id="start">
+      <div class="masthead">
+        <h2>Unwritten</h2>
+        <p>The story is not set down until you play it.</p>
+      </div>
       <div id="saves"></div>
-      <form id="new-game">
-        <h2>New game</h2>
-        <label>Campaign <select id="pack"></select></label>
-        <p id="pack-description" class="muted"></p>
-        <label>Your name <input id="name" maxlength="30" value="Envoy" required></label>
-        <h3>Attributes <small id="attribute-points"></small></h3>
-        <div id="attributes" class="grid"></div>
-        <h3>Skills <small id="skill-points"></small></h3>
-        <div id="skills" class="grid"></div>
-        <button id="begin" type="submit">Begin</button>
+      <form id="new-game" class="panel">
+        <h2 class="section-title">New game</h2>
+        <div class="fields">
+          <label class="field">Campaign <select id="pack"></select></label>
+          <label class="field">Your name <input id="name" maxlength="30" value="Envoy" required></label>
+        </div>
+        <p id="pack-description"></p>
+        <div class="builder">
+          <div>
+            <h3>Attributes <span id="attribute-points" class="points"></span></h3>
+            <div id="attributes"></div>
+          </div>
+          <div>
+            <h3>Skills <span id="skill-points" class="points"></span></h3>
+            <div id="skills"></div>
+          </div>
+        </div>
+        <button id="begin" class="btn-primary" type="submit">Begin</button>
       </form>
-      <section id="library">
-        <h2>Campaigns</h2>
+      <section id="library" class="panel">
+        <h2 class="section-title">Campaigns</h2>
         <ul id="library-list"></ul>
         <label class="import">Import a pack <input id="pack-file" type="file" accept=".unwritten,.zip"></label>
         <div id="import-result" aria-live="polite"></div>
@@ -40,12 +57,17 @@
     </section>
 
     <section id="game" hidden>
-      <h2 id="location"></h2>
-      <div id="last"></div>
-      <div id="text"></div>
-      <div id="battle"></div>
-      <div id="choices"></div>
-      <details>
+      <article>
+        <header class="scene-head">
+          <span id="campaign" class="eyebrow"></span>
+          <h2 id="location"></h2>
+        </header>
+        <div id="last"></div>
+        <div id="text"></div>
+        <div id="battle"></div>
+        <div id="choices"></div>
+      </article>
+      <details id="character" class="panel">
         <summary>Character</summary>
         <div id="sheet"></div>
       </details>
