@@ -28,7 +28,7 @@ frost_gate_01/
 | `world` | wszystkie pliki powyżej; da się zagrać od razu |
 | `storyline` | `manifest.json`, `story.json`, akty i `epilogues.json`; opcjonalnie `entities.json` i `voice_cast.json` z nowymi wpisami. Świat pochodzi z paczki wskazanej w `requires` |
 
-Gra nie instaluje jeszcze paczek `storyline`; import odrzuca je z taką informacją. `storyline` może używać ID ze świata i dodawać nowe, ale nie może nadpisać istniejących. Ma własny start i zaczyna nową grę.
+`storyline` może używać ID ze świata i dodawać nowe, ale nie może nadpisać istniejących (błąd E201). Ma własny start i zaczyna nową grę. Nie zawiera `world_bible.json`. Import wymaga, żeby świat z `requires` był już zainstalowany; gra bierze jego najnowszą pasującą wersję. Świata, na którym stoi zainstalowana historia, nie da się usunąć. Id historii nie może być takie jak id świata.
 
 ```json
 {
@@ -360,15 +360,15 @@ To samo działa w GitHub Actions po każdym commicie i będzie działać na ekra
 
 W trakcie pisania paczki służy `--partial`: brak pliku jest wtedy ostrzeżeniem W105, a nie błędem. Tak działa GitHub Actions.
 
-Najpierw sprawdzana jest struktura (E1xx: JSON, pola i wartości w obrębie jednego pliku, także rozmiary plansz i układ pojedynku). Gdy przejdzie i paczka `world` jest kompletna, sprawdzane są odwołania między plikami, graf i plansze (E2xx i dalej). Ostrzeżenia W102, W202 i W203 oraz odwołania w paczkach `storyline` nie są jeszcze sprawdzane.
+Najpierw sprawdzana jest struktura (E1xx: JSON, pola i wartości w obrębie jednego pliku, także rozmiary plansz i układ pojedynku). Gdy przejdzie i paczka `world` jest kompletna, sprawdzane są odwołania między plikami, graf i plansze (E2xx i dalej). Ostrzeżenia W102, W202 i W203 nie są jeszcze sprawdzane. Odwołania w paczce `storyline` są sprawdzane razem ze światem: przy imporcie, w Studiu albo poleceniem z `--world content/campaigns/{świat}`.
 
 | Kod | Błąd |
 |---|---|
 | E1xx | E101 zły JSON, E102 brakujące pole, E103 nieznane pole, E104 zła wartość, E105 brak pliku, E106 nieoczekiwany plik |
-| E2xx | odwołanie do nieistniejącej sceny, flagi, postaci, przedmiotu, starcia, frakcji, głosu; powtórzone ID |
+| E2xx | odwołanie do nieistniejącej sceny, flagi, postaci, przedmiotu, starcia, frakcji, głosu; powtórzone ID; przedmiot w złym miejscu ekwipunku towarzysza |
 | E301 | scena nieosiągalna ze startu |
 | E302 | ze sceny nie da się dojść do epilogu |
-| E303 | scena bez wyboru dostępnego zawsze |
+| E303 | scena bez wyboru dostępnego zawsze (bez warunków, kosztu i `once`) |
 | E304 | warunek wymaga flagi lub przedmiotu, którego nie da się wcześniej zdobyć |
 | E305 | brak przejścia albo więcej niż jedno |
 | E306 | pętla, w której można bez końca zbierać XP, srebro lub reputację |
@@ -397,3 +397,9 @@ W101 act_0/scenes/01_arrival.json > frost_gate_checkpoint_01 > segments[1]
 
 Fix only the items above. Return the full corrected file.
 ```
+
+## 10. Campaign Studio i inne aplikacje
+
+Studio (`/studio.html`) buduje paczkę w trzech krokach: świat, graf historii, dialogi. Historia w istniejącym świecie zaczyna od grafu. Każda odpowiedź modelu przechodzi ten sam walidator, a w kroku dialogów wolno zmienić tylko `location`, `segments`, `banter`, `label` i `locked_hint`. Głosy muszą być z Kokoro. Szkice leżą w `/data/content/drafts/`; do gry trafiają dopiero przez zwykłą instalację paczki. Jeśli ta sama wersja jest już zainstalowana z inną treścią, Studio podnosi trzecią liczbę wersji.
+
+Powiązana aplikacja bierze kontrakt jako JSON Schema: `GET /api/studio/schema` albo `python -m app.tools.export_schema`.

@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
-from app.api import packs, play
+from app.api import packs, play, studio
 from app.config import Settings, load_settings
 from app.engine import schemas, state_manager
 
@@ -37,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(play.router(settings))
     app.include_router(packs.router(settings))
+    app.include_router(studio.router(settings))
     app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app
 

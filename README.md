@@ -30,6 +30,22 @@ Gra jest pod adresem `http://ADRES_SERWERA:8502`. Nie ma logowania, więc nie wy
 
 Kampania „The Frost Gate” jest w obrazie, więc od razu można zacząć nową grę. Własne paczki (`.unwritten` lub `.zip`) importuje się na ekranie startowym, w sekcji „Campaigns”. Można tam też każdą kampanię wyeksportować, a zaimportowaną usunąć. Nowa wersja paczki musi mieć wyższy `version` w `manifest.json`.
 
+## Campaign Studio
+
+Na ekranie startowym jest link „Campaign Studio”. Wypełniasz formularz (można po polsku), a potem w trzech krokach powstaje świat, graf historii i dialogi. Walidator sprawdza każdą odpowiedź, a gotową kampanię instaluje przycisk „Install in the game”.
+
+**Bez serwera modelu** (domyślnie): „Copy the request”, wklejasz do Gemini (albo innego czatu), całą odpowiedź wklejasz z powrotem. Błędy walidatora są dołączane do następnego zapytania.
+
+**Z serwerem modelu** zgodnym z API OpenAI (LM Studio, Ollama, API w chmurze) dodaj do `docker run` trzy opcje i użyj przycisku „Write the rest”:
+
+```bash
+    -e LLM_BASE_URL=http://ADRES_MODELU:1234/v1 \
+    -e LLM_MODEL=NAZWA_MODELU \
+    -e LLM_API_KEY=KLUCZ \
+```
+
+`LLM_API_KEY` jest potrzebny tylko przy API w chmurze. Dla Gemini API adres to `https://generativelanguage.googleapis.com/v1beta/openai`, a klucz tworzy się w Google AI Studio. Klucz zostaje na serwerze i nie trafia do przeglądarki. Model uruchomiony na samym Unraidzie wymaga też `--add-host host.docker.internal:host-gateway` i adresu `http://host.docker.internal:PORT/v1`. Gra nie ma logowania, więc każdy w sieci domowej może użyć Studia, a z nim Twojego klucza.
+
 ## Praca lokalna
 
 ```bash

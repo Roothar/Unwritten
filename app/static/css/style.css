@@ -232,3 +232,4 @@ input[type="file"]::file-selector-button { font: inherit; color: var(--text); ba
   #text, #choices { animation: rise 0.25s ease-out; }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 }
+.studio-link { text-align: center; margin: 0; }

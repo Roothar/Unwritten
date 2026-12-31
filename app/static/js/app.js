@@ -175,13 +175,15 @@ function sheet(s) {
   };
   return [
     element("p", s.name, "who"), tiles,
+    ...LevelUp.nodes(s.level_up),
     ...list("Items", s.items.map((item) => [item])),
     ...list("Companions", s.party.map((c) => [c.name, c.approval])),
     ...list("Reputation", s.reputation.map((r) => [r.name, r.value])),
   ];
 }
 
-function draw(view) {
+// `quiet` redraws after a change in the sheet: stay where the player is and do not read again.
+function draw(view, quiet) {
   const sameFight = current && current.id === view.id && current.combat && view.combat;
   current = view;
   location.hash = view.id;
@@ -208,6 +210,8 @@ function draw(view) {
 
   $("choices").replaceChildren(...view.choices.map(choiceButton));
   $("sheet").replaceChildren(...sheet(view.status));
+  LevelUp.announce(view.status.level_up);
+  if (quiet) return;
   if (sameFight) Sfx.play(view.combat.sounds);
   else window.scrollTo(0, 0);
   // In a fight a quiet action must not cut off the line being read.

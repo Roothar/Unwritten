@@ -43,6 +43,7 @@ def check_links(docs: dict[str, object]) -> list[tuple[str, str, str]]:
     npcs = {npc.id for npc in entities.npcs}
     companions = {companion.id for companion in entities.companions}
     items = {item.id for item in entities.items}
+    by_id = {item.id: item for item in entities.items}
     enemies = {enemy.id for enemy in entities.enemies}
     acts = {act.id: act for act in story.acts}
 
@@ -126,7 +127,10 @@ def check_links(docs: dict[str, object]) -> list[tuple[str, str, str]]:
     for companion in entities.companions:
         for slot, value in companion.equipment:
             for item in value if isinstance(value, list) else [value] if value else []:
-                need(items, item, "item", f"entities.json > {companion.id} > equipment.{slot}")
+                path = f"entities.json > {companion.id} > equipment.{slot}"
+                need(items, item, "item", path)
+                if item in by_id and not _fits(slot, by_id[item]):
+                    add("E202", path, f'"{item}" cannot be equipped in this slot.')
     for item in story.player.items:
         need(items, item, "item", "story.json > player.items")
     for name in story.player.companions:
@@ -160,7 +164,7 @@ def check_links(docs: dict[str, object]) -> list[tuple[str, str, str]]:
             need(companions, banter.companion, "companion", f"{base} > banter[{index}]")
             conditions(banter.conditions, f"{base} > banter[{index}]")
 
-        if all(choice.conditions or choice.cost for choice in scene.choices):
+        if all(choice.conditions or choice.cost or choice.once for choice in scene.choices):
             add("E303", base, "No choice is always available.")
 
         for choice in scene.choices:
@@ -234,6 +238,20 @@ def check_links(docs: dict[str, object]) -> list[tuple[str, str, str]]:
     for name in sorted(set_flags & set(story.flags) - read_flags):
         add("W201", f"story.json > flags.{name}", "Set by a scene but never used.")
     return issues
+
+
+def _fits(slot: str, item) -> bool:
+    """The combat engine reads the slot's numbers from the item's type."""
+    ranged = ("longbow", "musket")
+    if slot == "main_weapon":
+        return item.type == "weapon" and item.base not in ranged
+    if slot == "offhand_or_ranged":
+        return item.type == "weapon"
+    if slot == "armor":
+        return item.type == "armor"
+    if slot == "consumables":
+        return item.type == "consumable"
+    return item.type == "talisman"
 
 
 def _all_conditions(scenes, epilogues) -> Iterator[tuple[str, schemas.Conditions]]:

@@ -225,6 +225,53 @@ def choose(pack: Pack, state: dict, seed: int, choice_id: str) -> None:
         _enter(pack, state, outcome.next, seed)
 
 
+def points(state: dict) -> dict[str, int]:
+    """Level-up points not spent yet. Worked out from the level, so old saves get theirs too."""
+    levels = state["player"]["level"] - 1
+    spent = state.get("trained", {})
+    return {
+        "skill": levels * presets.SKILL_POINTS_PER_LEVEL - sum(spent.get("skill", {}).values()),
+        "attribute": state["player"]["level"] // presets.ATTRIBUTE_POINT_EVERY - sum(spent.get("attribute", {}).values()),
+    }
+
+
+def _trainable(state: dict, kind: str, name: str) -> bool:
+    player = state["player"]
+    if kind == "skill":
+        return name in presets.SKILL_ATTRIBUTE and player["skills"].get(name, 0) < presets.SKILL_MAX
+    return name in presets.ATTRIBUTES and player["attributes"][name] < presets.ATTRIBUTE_GROWN_MAX
+
+
+def train(pack: Pack, state: dict, seed: int, kind: str, name: str) -> None:
+    """Spend one level-up point on a skill or an attribute."""
+    if state["combat"]:
+        raise ActionError("You cannot train in the middle of a fight.")
+    if kind not in ("skill", "attribute") or points(state)[kind] < 1:
+        raise ActionError("You have no point for that.")
+    if not _trainable(state, kind, name):
+        raise ActionError("That cannot be raised any further.")
+    values = state["player"]["skills" if kind == "skill" else "attributes"]
+    values[name] = values.get(name, 0) + 1
+    spent = state.setdefault("trained", {}).setdefault(kind, {})
+    spent[name] = spent.get(name, 0) + 1
+    state["turn"] += 1
+
+
+def _level_up(state: dict) -> dict:
+    """What the player may raise now; empty when there is nothing to spend."""
+    left = points(state)
+    return {
+        kind: {"points": left[kind], "options": [
+            {"id": name, "value": values.get(name, 0)}
+            for name in names if _trainable(state, kind, name)
+        ]}
+        for kind, names, values in (
+            ("skill", presets.SKILL_ATTRIBUTE, state["player"]["skills"]),
+            ("attribute", presets.ATTRIBUTES, state["player"]["attributes"]),
+        ) if left[kind] > 0
+    }
+
+
 def resolve_combat(pack: Pack, state: dict, seed: int, result: str) -> None:
     combat = state["combat"]
     if not combat or result not in COMBAT_RESULTS or not combat[result]:
@@ -328,6 +375,7 @@ def view(pack: Pack, state: dict) -> dict:
         "epilogue": [],
         "status": {
             "name": state["player"]["name"],
+            "level_up": {} if state["combat"] else _level_up(state),
             "level": state["player"]["level"],
             "xp": state["player"]["xp"],
             "honor": state["honor"],

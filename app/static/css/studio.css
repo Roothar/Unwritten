@@ -1,0 +1,20 @@
+/* Campaign Studio. Colours and controls come from style.css. */
+main.studio { max-width: 52rem; }
+#home, #draft { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.studio .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+.studio .panel > button { justify-self: start; }
+.studio .section-title { margin: 0; }
+.studio p { margin: 0; }
+.studio textarea { width: 100%; resize: vertical; }
+#report, #file-text, #prompt, #answer { font: 0.8rem/1.4 ui-monospace, monospace; }
+#notice:empty, #problem:empty, #drafts:empty { display: none; }
+#problem { white-space: pre-wrap; max-height: 14rem; overflow-y: auto; }
+#steps { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; margin: 0; padding: 0; counter-reset: step; }
+#steps li { padding: 0.25rem 0.8rem; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 0.85rem; }
+#steps li.current { border-color: var(--gold); color: var(--gold-bright); }
+#steps li.done { border-color: var(--moss); color: var(--moss); }
+#files { display: grid; gap: 0.6rem; }
+#files summary { cursor: pointer; }
+#files[open] > * { margin-bottom: 0.6rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.back { align-self: center; }

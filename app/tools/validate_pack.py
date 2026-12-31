@@ -10,6 +10,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Validate unpacked Unwritten packs.")
     parser.add_argument("packs", nargs="+", type=Path, help="pack directories")
     parser.add_argument("--partial", action="store_true", help="missing files are warnings (work in progress)")
+    parser.add_argument("--world", type=Path, help="world pack folder, to check a storyline's references")
     args = parser.parse_args(argv)
 
     failed = False
@@ -17,7 +18,7 @@ def main(argv: list[str] | None = None) -> int:
         if not pack.is_dir():
             print(f"Not a directory: {pack}", file=sys.stderr)
             return 2
-        report = validate_pack(pack, partial=args.partial)
+        report = validate_pack(pack, partial=args.partial, world=args.world)
         print(report.render())
         failed = failed or report.errors > 0
     return 1 if failed else 0

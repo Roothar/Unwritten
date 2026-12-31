@@ -17,3 +17,5 @@ services:
       - TTS_DEFAULT_PROVIDER=kokoro
       - TTS_ALT_PROVIDER=piper
       - LLM_BASE_URL=
+      - LLM_MODEL=
+      - LLM_API_KEY=

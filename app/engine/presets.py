@@ -31,6 +31,10 @@ DUEL_FLEE_HONOR = -25
 
 XP_PER_LEVEL = 100  # going up from level L costs XP_PER_LEVEL * L
 MAX_LEVEL = 10
+SKILL_POINTS_PER_LEVEL = 2
+ATTRIBUTE_POINT_EVERY = 2  # one attribute point on every even level
+SKILL_MAX = 6
+ATTRIBUTE_GROWN_MAX = 10
 
 # --- combat (docs/RULES.md sections 5-9) ---
 
@@ -77,3 +81,12 @@ RANKS = {"minion": (14, 10, 0, 0), "soldier": (20, 12, 0, 0), "elite": (28, 14, 
 DEFAULT_WEAPON = "katana"
 DEFAULT_BOW = "longbow"
 DEFAULT_ARMOR = "leather"
+
+# Voices in the Kokoro v1.0 voice file, the only engine this server runs.
+KOKORO_VOICES = (
+    "af_alloy", "af_aoede", "af_bella", "af_heart", "af_jessica", "af_kore", "af_nicole", "af_nova",
+    "af_river", "af_sarah", "af_sky", "am_adam", "am_echo", "am_eric", "am_fenrir", "am_liam",
+    "am_michael", "am_onyx", "am_puck", "am_santa", "bf_alice", "bf_emma", "bf_isabella", "bf_lily",
+    "bm_daniel", "bm_fable", "bm_george", "bm_lewis",
+)
+NARRATOR_VOICE = "bm_george"

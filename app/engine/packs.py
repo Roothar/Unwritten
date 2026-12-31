@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from app.engine import schemas
-from app.engine.validator import SCENE_PATH, ENCOUNTER_PATH, validate_pack
+from app.engine.validator import ENCOUNTER_PATH, SCENE_PATH, merge_world, read_docs, validate_pack
 
 
 @dataclass(frozen=True)
@@ -28,38 +28,44 @@ class Pack:
         return self.manifest.version
 
 
-def _read(model, path: Path):
-    return model.model_validate_json(path.read_text(encoding="utf-8"))
+def load_pack(root: Path, world: Path | None = None) -> Pack:
+    """Read a pack; a storyline also needs the folder of its world.
 
-
-def load_pack(root: Path) -> Pack:
-    """Read a world pack. Raises ValueError with the report if it does not validate."""
-    report = validate_pack(root)
+    Raises ValueError with the report if it does not validate.
+    """
+    report = validate_pack(root, world=world)
     if report.errors:
         raise ValueError(report.render())
-    manifest = _read(schemas.Manifest, root / "manifest.json")
-    if manifest.kind != "world":
-        raise ValueError("storyline packs cannot be played yet")
+    docs = read_docs(root)
+    manifest: schemas.Manifest = docs["manifest.json"]
+    folders = [root]
+    if manifest.kind == "storyline":
+        if world is None:
+            raise ValueError("a storyline needs its world pack")
+        docs, _ = merge_world(read_docs(world), docs)
+        folders.append(world)
 
     digest = hashlib.sha256()
+    for folder in folders:
+        for path in sorted(folder.rglob("*.json")):
+            digest.update(path.relative_to(folder).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+
     scenes: dict[str, schemas.Scene] = {}
     encounters: dict[str, schemas.Encounter] = {}
-    for path in sorted(root.rglob("*.json")):
-        name = path.relative_to(root).as_posix()
-        digest.update(name.encode() + b"\0" + path.read_bytes() + b"\0")
+    for name, doc in docs.items():
         if SCENE_PATH.match(name):
-            scenes.update({scene.id: scene for scene in _read(schemas.SceneFile, path).scenes})
+            scenes.update({scene.id: scene for scene in doc.scenes})
         elif ENCOUNTER_PATH.match(name):
-            encounters.update({item.id: item for item in _read(schemas.EncounterFile, path).encounters})
+            encounters.update({item.id: item for item in doc.encounters})
 
     return Pack(
         manifest=manifest,
-        world=_read(schemas.WorldBible, root / "world_bible.json"),
-        voices=_read(schemas.WorldVoiceCast, root / "voice_cast.json"),
-        entities=_read(schemas.Entities, root / "entities.json"),
-        story=_read(schemas.Story, root / "story.json"),
+        world=docs["world_bible.json"],
+        voices=docs["voice_cast.json"],
+        entities=docs["entities.json"],
+        story=docs["story.json"],
         scenes=scenes,
         encounters=encounters,
-        epilogues=_read(schemas.Epilogues, root / "epilogues.json"),
+        epilogues=docs["epilogues.json"],
         hash=digest.hexdigest(),
     )
