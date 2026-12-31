@@ -51,7 +51,7 @@ def router(settings: Settings) -> APIRouter:
         rows = [
             {
                 "id": pack_id, "version": version, "title": found.pack.manifest.title,
-                "bundled": found.bundled,
+                "bundled": found.bundled, "kind": found.pack.manifest.kind,
                 "saves": sum(s["pack_id"] == pack_id and s["pack_version"] == version for s in saves),
             }
             for (pack_id, version), found in pack_service.find(settings).items()

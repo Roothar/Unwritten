@@ -485,3 +485,21 @@ class Epilogues(Model):
     def check_ids(self) -> Self:
         _unique([slide.id for slide in self.slides], "slide id")
         return self
+
+
+# File name (or pattern) to the model that describes it.
+FILE_MODELS: dict[str, type[Model]] = {
+    "manifest.json": Manifest,
+    "world_bible.json": WorldBible,
+    "voice_cast.json": VoiceCast,
+    "entities.json": Entities,
+    "story.json": Story,
+    "epilogues.json": Epilogues,
+    "act_N/scenes/<name>.json": SceneFile,
+    "act_N/encounters.json": EncounterFile,
+}
+
+
+def json_schemas() -> dict[str, dict]:
+    """JSON Schema of every pack file, for models and for other apps that build packs."""
+    return {name: model.model_json_schema() for name, model in FILE_MODELS.items()}

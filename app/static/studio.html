@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e14">
+  <title>Unwritten: Campaign Studio</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/studio.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><h1>Campaign Studio</h1></div>
+    <nav><a class="back" href="./">Back to the game</a></nav>
+  </header>
+  <main class="studio">
+    <p id="error" role="alert"></p>
+    <p id="notice" class="success" aria-live="polite"></p>
+
+    <section id="home">
+      <div id="drafts"></div>
+      <form id="brief" class="panel">
+        <h2 class="section-title">New campaign</h2>
+        <p class="muted">You may write in Polish. The game text is written in English.</p>
+        <div class="fields">
+          <label class="field">What to write
+            <select name="kind">
+              <option value="world">A new world with its story</option>
+              <option value="storyline">A new story in an installed world</option>
+            </select>
+          </label>
+          <label class="field" id="world-field" hidden>World <select name="world_id"></select></label>
+          <label class="field">Title <input name="title" maxlength="60" required></label>
+        </div>
+        <label class="field">Main conflict <textarea name="conflict" rows="3" maxlength="2000" required></textarea></label>
+        <label class="field">Setting and climate <textarea name="setting" rows="2" maxlength="2000"></textarea></label>
+        <label class="field">Tone <input name="tone" maxlength="500"></label>
+        <div class="fields">
+          <label class="field">Acts <input name="acts" type="number" min="1" max="3" value="1"></label>
+          <label class="field">Scenes per act <input name="scenes_per_act" type="number" min="5" max="20" value="10"></label>
+          <label class="field world-only">Factions <input name="factions" type="number" min="3" max="4" value="3"></label>
+          <label class="field">Companions <input name="companions" type="number" min="0" max="2" value="2"></label>
+          <label class="field">Difficulty
+            <select name="difficulty">
+              <option value="easy">Easy</option>
+              <option value="normal" selected>Normal</option>
+              <option value="hard">Hard</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">Other notes <textarea name="notes" rows="3" maxlength="4000"></textarea></label>
+        <button class="btn-primary" type="submit">Create draft</button>
+      </form>
+    </section>
+
+    <section id="draft" hidden>
+      <div class="panel">
+        <button id="close" class="btn-ghost" type="button">All drafts</button>
+        <h2 id="draft-title" class="section-title"></h2>
+        <ol id="steps"><li data-stage="world">World</li><li data-stage="graph">Story graph</li><li data-stage="dialogue">Dialogue</li></ol>
+        <p id="progress" class="muted" aria-live="polite"></p>
+        <p id="problem" class="failure"></p>
+      </div>
+
+      <div class="panel" id="auto">
+        <h2 class="section-title">Write with your model server</h2>
+        <p id="model-name" class="muted"></p>
+        <button id="generate" class="btn-primary" type="button">Write the rest</button>
+      </div>
+
+      <div class="panel" id="manual">
+        <h2 class="section-title">Write with a chat</h2>
+        <p class="muted">Copy the request into Gemini, ChatGPT or Claude, then paste the whole answer back. Use a new chat for each step.</p>
+        <button id="copy" type="button">Copy the request</button>
+        <textarea id="prompt" rows="6" readonly hidden aria-label="Request"></textarea>
+        <label class="field">Answer <textarea id="answer" rows="8"></textarea></label>
+        <button id="submit-answer" type="button">Check the answer</button>
+      </div>
+
+      <div class="panel" id="result">
+        <h2 class="section-title">Validator</h2>
+        <p id="counts"></p>
+        <textarea id="report" rows="10" readonly aria-label="Validator report"></textarea>
+        <details id="files">
+          <summary>Edit a file by hand</summary>
+          <label class="field">File <select id="file"></select></label>
+          <textarea id="file-text" rows="16" spellcheck="false" aria-label="File content"></textarea>
+          <button id="save-file" type="button">Save the file</button>
+        </details>
+        <div class="actions">
+          <button id="install" class="btn-primary" type="button">Install in the game</button>
+          <a id="export" download>Download the pack</a>
+          <button id="delete" class="btn-ghost" type="button">Delete draft</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="js/studio.js"></script>
+</body>
+</html>

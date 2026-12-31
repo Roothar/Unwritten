@@ -23,7 +23,7 @@ const Library = (() => {
 
   function row(pack) {
     const item = element("li");
-    item.append(element("span", `${pack.title} ${pack.version}${pack.bundled ? " (built in)" : ""}`));
+    item.append(element("span", `${pack.title} ${pack.version}${pack.kind === "storyline" ? " (story)" : ""}${pack.bundled ? " (built in)" : ""}`));
     const link = element("a", "Export");
     link.href = `api/library/${pack.id}/${pack.version}/export`;
     link.download = "";
@@ -39,7 +39,10 @@ const Library = (() => {
         }
         run(async () => {
           const response = await fetch(`api/library/${pack.id}/${pack.version}`, { method: "DELETE" });
-          if (!response.ok) throw new Error("The pack could not be removed.");
+          if (!response.ok) {
+            const { detail } = await response.json().catch(() => ({}));
+            throw new Error(typeof detail === "string" ? detail : "The pack could not be removed.");
+          }
           await showStart();
         });
       });

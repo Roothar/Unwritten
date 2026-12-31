@@ -161,6 +161,8 @@ Powiązana aplikacja korzysta z tego samego `schemas.py` (lub wyeksportowanego z
 1. **Formularz:** klimat, ton, liczba aktów, 3–4 frakcje, 2 towarzyszy, główny konflikt, trudność.
 2. **Świat i graf:** LLM zwraca tylko biblię świata, encje i szkielet scen z min. 2–3 drogami rozwiązania.
 3. **Walidator:** błędy wracają do LLM, maks. 3 automatyczne próby, potem ręczna edycja.
+
+Studio działa na dwa sposoby: z serwerem modelu (`LLM_BASE_URL`) pisze samo, a bez niego pokazuje gotowe zapytanie do wklejenia w czat i przyjmuje wklejoną odpowiedź. Schemat jest w treści zapytania, a bramką jest walidator, nie tryb JSON Schema po stronie serwera modelu.
 4. **Dialogi:** LLM wypełnia tekst zatwierdzonego grafu. Nie może zmienić ID, przejść ani efektów.
 5. **Audio:** kolejka wypala brakujące pliki.
 

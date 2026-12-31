@@ -83,7 +83,7 @@ Przykład: PRE 7, persuasion 3, DC 13 daje `(21 + 2 + 3 - 13) * 5 = 65%`.
 | od 70 | Sworn | osobisty sekret i epilog |
 
 **XP:** mała nagroda 25, standardowa 60, duża 120. Ominięcie starcia sprytem lub rozmową daje tyle samo XP co wygrana. Awans z poziomu `L` kosztuje `100 * L` XP, maks. poziom 10.
-**Awans:** +2 punkty umiejętności i +3 HP. Na parzystych poziomach dodatkowo +1 atrybut albo technika. Lista technik powstanie po Etapie 2.
+**Awans:** +2 punkty umiejętności i +3 HP. Na parzystych poziomach dodatkowo +1 atrybut (maks. 10) albo technika. Lista technik jeszcze nie istnieje, więc na razie zawsze atrybut. Punkty rozdaje się w karcie postaci w dowolnej chwili poza walką i można je zachować na później.
 
 **Ekwipunek:** `main_weapon`, `offhand_or_ranged`, `armor`, `talisman`, `consumables` (4 miejsca).
 

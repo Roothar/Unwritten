@@ -20,6 +20,8 @@ MAX_JSON_BYTES = 2_000_000
 IMAGE_SUFFIXES = {".png", ".webp", ".jpg"}
 WORLD_FILES = ("manifest.json", "world_bible.json", "voice_cast.json", "entities.json", "story.json", "epilogues.json")
 STORYLINE_FILES = ("manifest.json", "story.json", "epilogues.json")
+# Root files a storyline must not carry: the world itself comes from its world pack.
+WORLD_ONLY_FILES = ("world_bible.json",)
 ROOT_MODELS: dict[str, type[BaseModel]] = {
     "manifest.json": schemas.Manifest,
     "world_bible.json": schemas.WorldBible,
@@ -151,6 +153,8 @@ def validate_file(path: Path, name: str, model: type[BaseModel]) -> tuple[BaseMo
 def _model_for(name: str, kind: str) -> type[BaseModel] | None:
     if name == "voice_cast.json" and kind == "world":
         return schemas.WorldVoiceCast
+    if kind == "storyline" and name in WORLD_ONLY_FILES:
+        return None
     if name in ROOT_MODELS:
         return ROOT_MODELS[name]
     if SCENE_PATH.match(name):
@@ -160,10 +164,56 @@ def _model_for(name: str, kind: str) -> type[BaseModel] | None:
     return None
 
 
-def validate_pack(root: Path, partial: bool = False) -> Report:
+def read_docs(root: Path) -> dict[str, object]:
+    """Parsed files of a pack that has already passed validation, keyed by file name."""
+    kind = schemas.Manifest.model_validate_json((root / "manifest.json").read_text(encoding="utf-8")).kind
+    docs = {}
+    for path in sorted(root.rglob("*.json")):
+        name = path.relative_to(root).as_posix()
+        if model := _model_for(name, kind):
+            docs[name] = model.model_validate_json(path.read_text(encoding="utf-8"))
+    return docs
+
+
+def merge_world(world: dict[str, object], own: dict[str, object]) -> tuple[dict[str, object], list[Issue]]:
+    """A storyline's documents on top of its world. It may add ids but never replace one."""
+    issues: list[Issue] = []
+
+    def join(name: str, first: list, second: list, what: str) -> list:
+        taken = {entry.id for entry in first}
+        for entry in second:
+            if entry.id in taken:
+                issues.append(Issue("E201", f"{name} > {entry.id}", f'The world already has a {what} "{entry.id}".'))
+        return [*first, *second]
+
+    docs = dict(own)
+    docs["world_bible.json"] = world["world_bible.json"]
+
+    base: schemas.VoiceCast = world["voice_cast.json"]
+    extra = own.get("voice_cast.json")
+    for role in extra.roles if extra else []:
+        if role in base.roles:
+            issues.append(Issue("E201", f"voice_cast.json > {role}", f'The world already has a voice role "{role}".'))
+    docs["voice_cast.json"] = schemas.VoiceCast.model_construct(roles={**base.roles, **(extra.roles if extra else {})})
+
+    old: schemas.Entities = world["entities.json"]
+    new: schemas.Entities = own.get("entities.json") or schemas.Entities()
+    speakers = join("entities.json", [*old.npcs, *old.companions], [*new.npcs, *new.companions], "character")
+    docs["entities.json"] = schemas.Entities.model_construct(
+        npcs=[c for c in speakers if isinstance(c, schemas.Npc)],
+        companions=[c for c in speakers if isinstance(c, schemas.Companion)],
+        enemies=join("entities.json", old.enemies, new.enemies, "enemy"),
+        items=join("entities.json", old.items, new.items, "item"),
+    )
+    return docs, issues
+
+
+def validate_pack(root: Path, partial: bool = False, world: Path | None = None) -> Report:
     """Check an unpacked pack directory.
 
     With `partial`, a pack still being written may lack files (warning, not error).
+    A storyline is checked on its own unless `world`, the folder of its world
+    pack, is given; then references and the story graph are checked too.
     """
     report = Report(pack_id=root.name)
     files = {
@@ -199,7 +249,9 @@ def validate_pack(root: Path, partial: bool = False) -> Report:
             report.issues.append(Issue("W105", name, "Not written yet. The pack cannot be played without it."))
         else:
             report.issues.append(Issue(E_MISSING_FILE, name, "Required file is missing."))
-    # Storylines borrow their world's ids, so they are linked once import supports them.
-    if kind == "world" and not missing and not report.errors:
+    if not missing and not report.errors and (kind == "world" or world):
+        if kind == "storyline":
+            docs, clashes = merge_world(read_docs(world), docs)
+            report.issues += clashes
         report.issues += [Issue(*found) for found in links.check_links(docs)]
     return report

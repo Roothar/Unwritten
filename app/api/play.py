@@ -27,6 +27,12 @@ class Choose(BaseModel):
     choice_id: str
 
 
+class Train(BaseModel):
+    turn: int
+    kind: str
+    name: str
+
+
 class Combat(BaseModel):
     turn: int
     type: str
@@ -133,6 +139,10 @@ def router(settings: Settings) -> APIRouter:
     @api.post("/games/{save_id}/choose")
     def choose(save_id: int, request: Choose) -> dict:
         return act(save_id, request.turn, game.choose, request.choice_id)
+
+    @api.post("/games/{save_id}/train")
+    def train(save_id: int, request: Train) -> dict:
+        return act(save_id, request.turn, game.train, request.kind, request.name)
 
     @api.post("/games/{save_id}/combat")
     def combat(save_id: int, request: Combat) -> dict:
